@@ -1,0 +1,292 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Admin auth (database-backed sessions, scrypt password hashes)
+// ---------------------------------------------------------------------------
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  lastLoginAt  DateTime?
+  sessions     Session[]
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  ipHash    String?
+  userAgent String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// Media stored in Postgres (screenshots, certificate images, uploaded APKs)
+// ---------------------------------------------------------------------------
+
+model Media {
+  id         String   @id @default(cuid())
+  filename   String
+  mimeType   String
+  size       Int
+  sha256     String
+  kind       String   @default("image") // image | apk
+  data       Bytes
+  createdAt  DateTime @default(now())
+
+  screenshots  Screenshot[]
+  certificates Certificate[]
+  apkAssets    ApkAsset[]
+}
+
+// ---------------------------------------------------------------------------
+// Curated portfolio content
+// ---------------------------------------------------------------------------
+
+model Project {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  title        String
+  tagline      String
+  summary      String
+  description  String   @db.Text
+  role         String?
+  category     String   @default("Web App")
+  status       String   @default("SHIPPED") // LIVE | SHIPPED | PROTOTYPE | ARCHIVED
+  year         Int?
+  featured     Boolean  @default(false)
+  published    Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  repoUrl      String?
+  liveUrl      String?
+  liveLabel    String?
+  liveNote     String?
+  githubRepo   String?  @unique // "owner/name"
+  techStack    String[] @default([])
+  features     String[] @default([])
+  architecture String[] @default([])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  screenshots Screenshot[]
+  apkReleases ApkRelease[]
+
+  @@index([published, sortOrder])
+}
+
+model Screenshot {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  mediaId     String?
+  media       Media?   @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  externalUrl String?
+  caption     String   @default("")
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([projectId, sortOrder])
+}
+
+model Certificate {
+  id            String    @id @default(cuid())
+  title         String
+  issuer        String
+  issuedAt      DateTime?
+  credentialId  String?
+  credentialUrl String?
+  description   String?
+  mediaId       String?
+  media         Media?    @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  published     Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model ExperienceItem {
+  id           String   @id @default(cuid())
+  role         String
+  organization String
+  location     String?
+  startDate    String // "YYYY-MM"
+  endDate      String? // null = present
+  summary      String   @db.Text
+  highlights   String[] @default([])
+  url          String?
+  sortOrder    Int      @default(0)
+  published    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SkillCategory {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  sortOrder   Int     @default(0)
+  skills      Skill[]
+}
+
+model Skill {
+  id          String        @id @default(cuid())
+  categoryId  String
+  category    SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  level       Int           @default(4) // 1..5
+  evidence    String? // which shipped project proves it
+  sortOrder   Int           @default(0)
+
+  @@index([categoryId, sortOrder])
+}
+
+// ---------------------------------------------------------------------------
+// GitHub integration (public repositories, languages, descriptions, dates)
+// ---------------------------------------------------------------------------
+
+model GithubProfile {
+  id              Int      @id @default(1)
+  login           String
+  name            String?
+  bio             String?
+  avatarUrl       String?
+  htmlUrl         String
+  publicRepos     Int      @default(0)
+  followers       Int      @default(0)
+  following       Int      @default(0)
+  githubCreatedAt DateTime?
+  syncedAt        DateTime @default(now())
+  source          String   @default("github") // github | seed
+}
+
+model GithubRepo {
+  id              String    @id @default(cuid())
+  githubId        Int       @unique
+  name            String
+  fullName        String    @unique
+  description     String?
+  htmlUrl         String
+  homepage        String?
+  language        String?
+  languages       Json?
+  topics          String[]  @default([])
+  stars           Int       @default(0)
+  forks           Int       @default(0)
+  openIssues      Int       @default(0)
+  sizeKb          Int       @default(0)
+  defaultBranch   String?
+  archived        Boolean   @default(false)
+  isFork          Boolean   @default(false)
+  license         String?
+  githubCreatedAt DateTime?
+  pushedAt        DateTime?
+  githubUpdatedAt DateTime?
+  pinned          Boolean   @default(false)
+  hidden          Boolean   @default(false)
+  readmeExcerpt   String?
+  syncedAt        DateTime  @default(now())
+
+  @@index([pushedAt])
+}
+
+// ---------------------------------------------------------------------------
+// APK library — synced from GitHub releases, publishable from the admin
+// ---------------------------------------------------------------------------
+
+model ApkRelease {
+  id              String    @id @default(cuid())
+  projectId       String?
+  project         Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  githubRepo      String // "owner/name"
+  githubReleaseId Int?      @unique
+  tagName         String
+  name            String
+  body            String?   @db.Text
+  htmlUrl         String?
+  prerelease      Boolean   @default(false)
+  draft           Boolean   @default(false)
+  publishedAt     DateTime?
+  source          String    @default("github") // github | manual
+  hidden          Boolean   @default(false)
+  featured        Boolean   @default(false)
+  sortOrder       Int       @default(0)
+  syncedAt        DateTime  @default(now())
+  assets          ApkAsset[]
+
+  @@unique([githubRepo, tagName])
+  @@index([publishedAt])
+}
+
+model ApkAsset {
+  id               String     @id @default(cuid())
+  releaseId        String
+  release          ApkRelease @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  githubAssetId    Int?       @unique
+  name             String
+  label            String?
+  size             Int
+  contentType      String?
+  downloadUrl      String     @db.Text
+  digest           String?
+  downloadCount    Int        @default(0)
+  githubUpdatedAt  DateTime?
+  appName          String?
+  packageName      String?
+  versionName      String?
+  versionCode      Int?
+  builtAt          DateTime?
+  sha256           String?
+  hidden           Boolean    @default(false)
+  pinned           Boolean    @default(false)
+  notes            String?    @db.Text
+  mediaId          String?
+  media            Media?     @relation(fields: [mediaId], references: [id], onDelete: SetNull)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  @@index([releaseId])
+}
+
+// ---------------------------------------------------------------------------
+// Contact inbox
+// ---------------------------------------------------------------------------
+
+model ContactMessage {
+  id           String    @id @default(cuid())
+  name         String
+  email        String
+  subject      String?
+  message      String    @db.Text
+  status       String    @default("NEW") // NEW | READ | REPLIED | ARCHIVED | SPAM
+  ipHash       String?
+  userAgent    String?
+  emailStatus  String    @default("NOT_SENT") // SENT | FAILED | NOT_CONFIGURED | NOT_SENT
+  emailError   String?
+  createdAt    DateTime  @default(now())
+  readAt       DateTime?
+
+  @@index([status, createdAt])
+  @@index([ipHash, createdAt])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}

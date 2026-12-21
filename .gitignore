@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.pgdata/
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
+next-env.d.ts
+.vercel
+.tsbuildinfo
+*.tsbuildinfo
+
+.seed-data/
+.tmp-test/
