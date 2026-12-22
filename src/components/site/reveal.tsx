@@ -1,7 +1,40 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { cn } from '@/lib/utils';
+
+function useReveal<T extends HTMLElement>(enabled = true) {
+  const ref = useRef<T | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !enabled) return;
+    if (typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.classList.add('is-in');
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            el.classList.add('is-in');
+            io.disconnect();
+          }
+        }
+      },
+      { rootMargin: '0px 0px -60px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [enabled]);
+  return ref;
+}
+
+const TAGS = {
+  div: 'div',
+  section: 'section',
+  li: 'li',
+  article: 'article',
+} as const;
 
 export function Reveal({
   children,
@@ -12,52 +45,26 @@ export function Reveal({
   children: ReactNode;
   delay?: number;
   className?: string;
-  as?: 'div' | 'section' | 'li' | 'article';
+  as?: keyof typeof TAGS;
 }) {
-  const Comp = motion[as];
+  const ref = useReveal<HTMLElement>();
+  const Tag = TAGS[as];
   return (
-    <Comp
-      className={className}
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <Tag ref={ref as never} className={cn('reveal', className)} style={{ '--reveal-delay': `${delay}s` } as CSSProperties}>
       {children}
-    </Comp>
+    </Tag>
   );
 }
 
-export function Stagger({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function Stagger({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useReveal<HTMLDivElement>();
   return (
-    <motion.div
-      className={className}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, margin: '-60px' }}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07 } } }}
-    >
+    <div ref={ref} className={cn('reveal-group', className)}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <motion.div
-      className={className}
-      variants={{
-        hidden: { opacity: 0, y: 14 },
-        show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
-      }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={cn('reveal-item', className)}>{children}</div>;
 }

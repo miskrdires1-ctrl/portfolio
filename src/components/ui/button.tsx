@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-150 disabled:pointer-events-none disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:translate-y-px [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-150 disabled:pointer-events-none disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:translate-y-px active:scale-[0.97] [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -17,7 +17,7 @@ export const buttonVariants = cva(
         link: 'text-brand-600 underline-offset-4 hover:underline',
         // Public site (dark) variants
         accent:
-          'rounded-full bg-site-accent text-site-accent-ink shadow-[0_16px_36px_-18px_rgba(180,240,60,0.65)] hover:brightness-110 focus-visible:outline-site-accent',
+          'btn-sheen rounded-full bg-site-accent text-site-accent-ink shadow-[0_16px_36px_-18px_rgba(180,240,60,0.65)] hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-site-accent',
         accentOutline:
           'rounded-full border border-site-accent/50 bg-transparent text-site-accent hover:border-site-accent hover:bg-site-accent-soft focus-visible:outline-site-accent',
         accentSoft:

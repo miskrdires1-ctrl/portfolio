@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Lock, Mail, MapPin, Phone, Rocket } from 'lucide-react';
 import { GithubIcon } from '@/components/site/github-icon';
+import { CopyEmailButton } from '@/components/site/copy-email-button';
 import type { SiteSettings } from '@/lib/settings';
 
 function LinkedInIcon({ className }: { className?: string }) {
@@ -77,17 +78,20 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/contact"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-site-accent px-7 text-[15px] font-semibold text-site-accent-ink shadow-[0_16px_36px_-18px_var(--site-glow-strong)] transition-all hover:-translate-y-0.5 hover:brightness-110"
+              className="btn-sheen inline-flex h-12 items-center gap-2 rounded-full bg-site-accent px-7 text-[15px] font-semibold text-site-accent-ink shadow-[0_16px_36px_-18px_var(--site-glow-strong)] transition-all hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]"
             >
               Contact Me <ArrowUpRight className="size-4" />
             </Link>
             {settings.contact_email ? (
-              <a
-                href={`mailto:${settings.contact_email}`}
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-site-line bg-site-panel px-6 text-[15px] font-semibold text-site-ink transition-colors hover:border-site-accent/60"
-              >
-                <Mail className="size-4 text-site-accent" /> {settings.contact_email}
-              </a>
+              <>
+                <CopyEmailButton email={settings.contact_email} variant="panel" className="h-12 px-5 text-[14px]" />
+                <a
+                  href={`mailto:${settings.contact_email}`}
+                  className="inline-flex h-12 items-center gap-2 rounded-full border border-site-line bg-site-panel px-6 text-[15px] font-semibold text-site-ink transition-all hover:-translate-y-0.5 hover:border-site-accent/60 active:scale-[0.97]"
+                >
+                  <Mail className="size-4 text-site-accent" /> {settings.contact_email}
+                </a>
+              </>
             ) : null}
           </div>
         </div>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Download, RefreshCw, ShieldCheck, Smartphone, WifiOff } from 'lucide-react';
 import { PageHero, StatTile } from '@/components/site/section';
 import { ApkLibrary } from '@/components/site/apk-library';
+import { ApkVerifier, type VerifierAsset } from '@/components/site/apk-verifier';
 import { Reveal } from '@/components/site/reveal';
 import { buttonClass } from '@/components/ui/button';
 import { getApkStats, getProfile, getPublicApkRows } from '@/lib/queries';
@@ -20,6 +21,21 @@ export default async function AndroidPage() {
   const [assets, stats, profile] = await Promise.all([getPublicApkRows(), getApkStats(), getProfile()]);
   const repos = Array.from(new Set(assets.map((a) => a.repoFullName)));
   const latestDate = stats.latestReleaseDate;
+  const verifyAssets: VerifierAsset[] = assets
+    .filter((a) => Boolean(a.sha256))
+    .map((a) => ({
+      id: a.id,
+      appName: a.appName ?? a.name,
+      fileName: a.name,
+      versionName: a.versionName,
+      versionCode: a.versionCode,
+      packageName: a.packageName,
+      sha256: a.sha256 as string,
+      size: a.size,
+      releaseName: a.releaseName,
+      releaseUrl: a.releaseUrl,
+      downloadUrl: a.downloadUrl,
+    }));
 
   return (
     <>
@@ -35,6 +51,9 @@ export default async function AndroidPage() {
         <div className="flex flex-wrap gap-3">
           <a href="#library" className={buttonClass('accent', 'default')}>
             <Download className="size-4" /> Browse downloads
+          </a>
+          <a href="#verify" className={buttonClass('panel', 'default')}>
+            <ShieldCheck className="size-4" /> Verify a build
           </a>
           <a href={`https://github.com/${(repos[0] ?? 'miskrdires1-ctrl/school-apks').split('/')[0]}?tab=repositories`} target="_blank" rel="noreferrer" className={buttonClass('panel', 'default')}>
             GitHub releases
@@ -67,6 +86,12 @@ export default async function AndroidPage() {
           ))}
         </div>
       </section>
+
+      {verifyAssets.length > 0 ? (
+        <section id="verify" className="mx-auto max-w-[1240px] scroll-mt-24 px-4 pt-8 sm:px-6">
+          <ApkVerifier assets={verifyAssets} />
+        </section>
+      ) : null}
 
       <section id="library" className="mx-auto max-w-[1240px] scroll-mt-24 px-4 pt-14 sm:px-6">
         <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">

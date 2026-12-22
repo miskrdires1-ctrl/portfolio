@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Menu, X, ArrowUpRight, Download } from 'lucide-react';
 import { ThemeToggle } from '@/components/site/theme-toggle';
+import { CopyEmailButton } from '@/components/site/copy-email-button';
 import { cn } from '@/lib/utils';
 
 const NAV = [
@@ -34,10 +35,12 @@ export function Navbar({
   displayName,
   roleTitle,
   cvHref,
+  contactEmail,
 }: {
   displayName: string;
   roleTitle: string;
   cvHref: string;
+  contactEmail?: string | null;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -48,10 +51,10 @@ export function Navbar({
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-site-line/70 bg-site-bg/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-site-line/70 bg-site-bg/70 backdrop-blur-xl">
       <div className="mx-auto flex h-[70px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label={`${displayName} — home`}>
-          <span className="grid size-10 place-items-center rounded-xl bg-site-accent text-[15px] font-bold tracking-[-0.02em] text-site-accent-ink shadow-[0_10px_24px_-10px_var(--site-glow-strong)] transition-transform group-hover:scale-105">
+          <span className="grid size-10 place-items-center rounded-xl bg-site-accent text-[15px] font-bold tracking-[-0.02em] text-site-accent-ink shadow-[0_10px_24px_-10px_var(--site-glow-strong)] transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105 group-active:scale-95">
             {initialsOf(displayName)}
           </span>
           <span className="flex flex-col leading-none">
@@ -81,6 +84,7 @@ export function Navbar({
         </nav>
 
         <div className="flex items-center gap-2">
+          {contactEmail ? <CopyEmailButton email={contactEmail} variant="icon" className="hidden sm:grid" /> : null}
           <ThemeToggle />
           <a
             href={cvHref}
@@ -121,10 +125,13 @@ export function Navbar({
             <a
               href={cvHref}
               {...(externalCv ? { target: '_blank', rel: 'noreferrer' } : { download: '' })}
-              className="col-span-2 mt-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-site-accent/50 text-sm font-semibold text-site-accent"
+              className="col-span-2 mt-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-site-accent/50 text-sm font-semibold text-site-accent active:scale-[0.98]"
             >
               <Download className="size-4" /> Download CV
             </a>
+            {contactEmail ? (
+              <CopyEmailButton email={contactEmail} variant="panel" className="col-span-2 h-10 w-full active:scale-[0.98]" />
+            ) : null}
             <Link
               href="/contact"
               className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-site-accent text-sm font-semibold text-site-accent-ink"

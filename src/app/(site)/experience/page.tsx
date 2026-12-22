@@ -106,9 +106,9 @@ export default async function ExperiencePage() {
               <h2 className="site-heading mt-3 text-[26px] leading-tight text-site-ink sm:text-[32px]">Recent repository activity</h2>
               <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-site-ink2">The latest push dates straight from the GitHub sync — the most objective record of what is being worked on.</p>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {timeline.map((repo) => (
-                <li key={repo.fullName}>
+                <li key={repo.fullName} className="min-w-0">
                   <a href={repo.htmlUrl} target="_blank" rel="noreferrer" className="group flex items-center justify-between gap-3 rounded-xl border border-site-line bg-site-panel px-4 py-3.5 transition-colors hover:border-site-accent/50">
                     <span className="flex min-w-0 items-center gap-3">
                       <FolderGit2 className="size-4 shrink-0 text-site-muted" />

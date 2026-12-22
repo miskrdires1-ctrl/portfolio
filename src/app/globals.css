@@ -55,8 +55,8 @@
 :root {
   --site-bg: #050806;
   --site-bg-soft: #070d09;
-  --site-panel: #0b130e;
-  --site-panel2: #101b14;
+  --site-panel: rgba(15, 26, 19, 0.66);
+  --site-panel2: rgba(22, 36, 26, 0.62);
   --site-line: rgba(163, 230, 53, 0.16);
   --site-line2: rgba(255, 255, 255, 0.08);
   --site-ink: #f3f7ef;
@@ -68,13 +68,16 @@
   --site-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8);
   --site-glow-strong: rgba(163, 230, 53, 0.22);
   --site-glow-soft: rgba(163, 230, 53, 0.08);
+  --site-glass-hi: rgba(255, 255, 255, 0.07);
+  --site-glass-blur: 16px;
+  --site-ring: rgba(180, 240, 60, 0.16);
 }
 
 [data-theme="light"] {
   --site-bg: #f4f7ee;
   --site-bg-soft: #ffffff;
-  --site-panel: #ffffff;
-  --site-panel2: #eef3e4;
+  --site-panel: rgba(255, 255, 255, 0.72);
+  --site-panel2: rgba(235, 241, 224, 0.72);
   --site-line: rgba(63, 98, 18, 0.18);
   --site-line2: rgba(15, 30, 15, 0.1);
   --site-ink: #0d160e;
@@ -86,6 +89,9 @@
   --site-shadow: 0 24px 50px -30px rgba(20, 40, 20, 0.35);
   --site-glow-strong: rgba(101, 163, 13, 0.16);
   --site-glow-soft: rgba(101, 163, 13, 0.07);
+  --site-glass-hi: rgba(255, 255, 255, 0.85);
+  --site-glass-blur: 14px;
+  --site-ring: rgba(77, 124, 15, 0.2);
 }
 
 @theme inline {
@@ -106,6 +112,12 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -185,8 +197,109 @@ body {
 }
 
 .site-root {
-  background: var(--site-bg);
+  background-color: var(--site-bg);
+  background-image:
+    radial-gradient(46% 32% at 82% 0%, var(--site-glow-strong), transparent 68%),
+    radial-gradient(40% 30% at 4% 22%, var(--site-glow-soft), transparent 70%),
+    radial-gradient(36% 28% at 96% 62%, var(--site-glow-soft), transparent 72%);
   color: var(--site-ink);
+}
+
+/* Glass surfaces: any translucent site panel gets a frosted backdrop. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-root .bg-site-panel,
+  .site-root .bg-site-panel2 {
+    -webkit-backdrop-filter: blur(var(--site-glass-blur)) saturate(135%);
+    backdrop-filter: blur(var(--site-glass-blur)) saturate(135%);
+  }
+}
+
+.site-root .glass-hi {
+  box-shadow: inset 0 1px 0 var(--site-glass-hi);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --site-glass-blur: 8px;
+  }
+}
+
+/* Reveal-on-scroll (CSS transitions driven by a tiny IntersectionObserver). */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-group > .reveal-item {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-group.is-in > .reveal-item {
+  opacity: 1;
+  transform: none;
+}
+.reveal-group.is-in > .reveal-item:nth-child(1) { transition-delay: 0ms; }
+.reveal-group.is-in > .reveal-item:nth-child(2) { transition-delay: 60ms; }
+.reveal-group.is-in > .reveal-item:nth-child(3) { transition-delay: 120ms; }
+.reveal-group.is-in > .reveal-item:nth-child(4) { transition-delay: 180ms; }
+.reveal-group.is-in > .reveal-item:nth-child(5) { transition-delay: 240ms; }
+.reveal-group.is-in > .reveal-item:nth-child(6) { transition-delay: 300ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-group > .reveal-item {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .site-root *,
+  .site-root *::before,
+  .site-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.site-root a,
+.site-root button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Tactile sheen sweep for primary actions. */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.38) 45%, transparent 65%);
+  transform: translateX(-130%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-sheen:hover::after,
+.btn-sheen:focus-visible::after {
+  transform: translateX(130%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-sheen::after {
+    display: none;
+  }
 }
 
 .site-root ::selection {

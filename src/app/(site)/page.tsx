@@ -17,6 +17,7 @@ import { ProjectShowcaseCard } from '@/components/site/project-card';
 import { GithubIcon } from '@/components/site/github-icon';
 import { SectionHeading, StatTile } from '@/components/site/section';
 import { Reveal, Stagger, StaggerItem } from '@/components/site/reveal';
+import { CopyEmailButton } from '@/components/site/copy-email-button';
 import { buttonClass } from '@/components/ui/button';
 import {
   getCertificates,
@@ -155,13 +156,22 @@ export default async function HomePage() {
               <p className="mt-6 max-w-xl text-[16.5px] leading-relaxed text-site-ink2">{settings.site_tagline}</p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/projects" className={buttonClass('accent', 'lg')}>
-                  Explore My Work <ArrowRight className="size-4" />
+                <Link href="/contact" className={buttonClass('accent', 'lg')}>
+                  Start a project <ArrowRight className="size-4" />
                 </Link>
-                <Link href="/contact" className={buttonClass('accentOutline', 'lg')}>
-                  Contact Me
+                <Link href="/projects" className={buttonClass('accentOutline', 'lg')}>
+                  Explore my work
                 </Link>
               </div>
+
+              {settings.contact_email ? (
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <CopyEmailButton email={settings.contact_email} label="Copy email" className="h-9 px-3.5 text-[13px]" />
+                  <span className="text-xs text-site-muted">
+                    One click copies <span className="font-medium text-site-ink2">{settings.contact_email}</span>
+                  </span>
+                </div>
+              ) : null}
 
               <div className="mt-9 flex flex-wrap items-center gap-6">
                 <div className="flex items-center gap-2.5">
@@ -189,15 +199,23 @@ export default async function HomePage() {
               <div className="relative mx-auto max-w-md lg:max-w-none">
                 <div className="site-glow absolute -inset-6 rounded-[40px] opacity-80 blur-2xl" aria-hidden="true" />
                 <div className="relative overflow-hidden rounded-[28px] border border-site-line bg-site-panel shadow-site">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/hero-workspace.jpg"
-                    alt="Laptop showing code on a dark marble desk beside a green plant"
-                    className="aspect-[5/4] w-full object-cover"
-                    width={1280}
-                    height={1024}
-                    fetchPriority="high"
-                  />
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcSet="/images/hero-workspace-640.webp 640w, /images/hero-workspace.webp 1280w"
+                      sizes="(min-width: 1024px) 460px, (min-width: 640px) 560px, 92vw"
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/hero-workspace.jpg"
+                      alt="Laptop showing code on a dark marble desk beside a green plant"
+                      className="aspect-[5/4] w-full object-cover"
+                      width={1280}
+                      height={1024}
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                  </picture>
                   <div className="absolute inset-0 bg-gradient-to-t from-[#050806]/70 via-transparent to-transparent" aria-hidden="true" />
                   <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-site-accent/30 bg-[#050806]/70 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-site-accent backdrop-blur">
                     <Sparkles className="size-3" /> Code · Build · Innovate
@@ -337,7 +355,7 @@ export default async function HomePage() {
             </div>
             <div className="mt-4 flex justify-center">
               <div className="relative">
-                <div className="site-glow absolute -inset-4 opacity-70" aria-hidden="true" />
+                <div className="site-glow absolute -inset-4 rounded-3xl opacity-70 blur-xl" aria-hidden="true" />
                 <div className="relative h-[150px] w-[78px] rounded-[18px] border-[3px] border-site-line2 bg-[#070d09] p-1.5 shadow-site">
                   <div className="mx-auto h-1 w-6 rounded-full bg-white/20" />
                   <div className="site-grid relative mt-2 h-[108px] overflow-hidden rounded-[10px] border border-site-accent/25 bg-site-accent-soft">
@@ -362,6 +380,9 @@ export default async function HomePage() {
             </ul>
             <Link href="/android" className={buttonClass('accent', 'default', 'mt-5 w-full')}>
               <Download className="size-4" /> Download APKs
+            </Link>
+            <Link href="/android#verify" className="mt-3 inline-flex items-center justify-center gap-1 text-xs font-semibold text-site-accent transition-colors hover:text-site-ink">
+              Verify a downloaded APK in your browser <ArrowRight className="size-3.5" />
             </Link>
           </Reveal>
 

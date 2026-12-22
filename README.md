@@ -2,7 +2,7 @@
 
 A working developer portfolio and admin console for **miskrdires1-ctrl**: every public GitHub repository, curated project case studies, a real APK library with checksums, verified certificates, skills, experience and a spam-protected contact inbox — all managed from a PostgreSQL-backed dashboard without editing source code.
 
-Built with **Next.js 15 (App Router) + TypeScript**, **Tailwind CSS v4**, **Framer Motion**, **Prisma + PostgreSQL**, and deployable on **Vercel + Neon** (or any Node host / Cloudflare).
+Built with **Next.js 15 (App Router) + TypeScript**, **Tailwind CSS v4**, **Prisma + PostgreSQL**, and deployable on **Vercel + Neon** (or any Node host / Cloudflare).
 
 ---
 
@@ -14,7 +14,7 @@ Built with **Next.js 15 (App Router) + TypeScript**, **Tailwind CSS v4**, **Fram
 | `/about` About | Background, availability, capabilities, working approach |
 | `/projects` Projects | Curated case studies first, then the full GitHub repository index (synced) |
 | `/projects/[slug]` Project detail | Case study, features, architecture, screenshots, tech stack, links to code and live app |
-| `/android` Android Apps | APK library: real builds from GitHub Releases, sizes, versions, package names, SHA-256, release dates, direct downloads, search/filter |
+| `/android` Android Apps | APK library: real builds from GitHub Releases, sizes, versions, package names, SHA-256, release dates, direct downloads, search/filter, plus an in-browser SHA-256 verifier for downloaded files |
 | `/skills` Skills | Skill categories with evidence, plus a language footprint computed from synced repositories |
 | `/experience` Experience | Timeline of real project engagements |
 | `/certificates` Certificates | Only credentials with a real verification link carry the “Verified” badge |
@@ -25,7 +25,11 @@ Public pages are server-rendered, responsive (desktop / tablet / mobile), with p
 
 ### Design and theme
 
-The public site uses a dark, lime-accented theme (Playfair Display headings + Poppins body) with a light theme toggle in the navigation bar; the choice is stored in `localStorage` (`pf-theme`) and applied before first paint.
+The public site uses a dark, lime-accented theme (Playfair Display headings + Poppins body, frosted glass panels with tactile hover/press micro-interactions) and a light theme toggle in the navigation bar; the choice is stored in `localStorage` (`pf-theme`) and applied before first paint. Scroll reveals are CSS transitions driven by a tiny IntersectionObserver — no animation library ships to the browser — and respect `prefers-reduced-motion`.
+
+Conversion stays one click away: a lime **Start a project** button and a **Copy email** button sit in the hero, a copy-email icon lives in the navbar, and a fixed mobile bar keeps **Copy email** / **Let's talk** visible on every public page. The hero image ships as WebP (`srcset` 640w / 1280w) with a JPEG fallback.
+
+**Live proof:** `/android#verify` includes a client-side **APK verifier** — drop a downloaded `.apk` and the browser hashes it with Web Crypto (SHA-256) and matches it against every checksum published in the catalog. Files never leave the device.
 
 **Download CV** links to `GET /api/cv`, which generates a PDF from the database (settings, experience, skills, selected projects) with `pdfkit`. Set the *CV link override* setting to point the button at an external CV instead.
 
@@ -74,7 +78,7 @@ Authentication uses database-backed sessions (`pf_session` HTTP-only cookie, SHA
 | Framework | Next.js 15.5 (App Router, Server Components, Server Actions) |
 | Language | TypeScript 5.7 |
 | Styling | Tailwind CSS v4, custom UI primitives (`src/components/ui`) |
-| Motion | Framer Motion |
+| Motion | CSS transitions + IntersectionObserver reveals (no animation runtime) |
 | Icons | lucide-react |
 | Database | PostgreSQL + Prisma 6 |
 | Validation | Zod 4 |
