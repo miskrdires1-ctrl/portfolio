@@ -623,7 +623,7 @@ export async function saveSettingsAction(_prev: ActionState, formData: FormData)
     return fail('Contact email is not valid.', { contact_email: 'Enter a valid email address.' });
   }
   const errors: Record<string, string> = {};
-  for (const key of ['linkedin_url', 'twitter_url'] as const) {
+  for (const key of ['linkedin_url', 'twitter_url', 'telegram_url', 'youtube_url', 'cv_url'] as const) {
     const v = str(formData, key);
     if (v && !isHttpUrl(v)) errors[key] = 'Enter a full http(s) URL.';
   }

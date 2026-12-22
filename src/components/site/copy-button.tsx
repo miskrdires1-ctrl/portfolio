@@ -22,12 +22,12 @@ export function CopyButton({ value, label = 'Copy', className }: { value: string
       type="button"
       onClick={copy}
       className={cn(
-        'inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-line bg-white px-2 text-[11px] font-medium text-ink-soft transition-colors hover:border-line-strong hover:text-ink',
+        'inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-site-line bg-site-panel2 px-2 text-[11px] font-medium text-site-ink2 transition-colors hover:border-site-accent/50 hover:text-site-ink',
         className,
       )}
       aria-label={copied ? 'Copied' : label}
     >
-      {copied ? <Check className="size-3.5 text-positive-600" /> : <Copy className="size-3.5" />}
+      {copied ? <Check className="size-3.5 text-site-accent" /> : <Copy className="size-3.5" />}
       {copied ? 'Copied' : label}
     </button>
   );

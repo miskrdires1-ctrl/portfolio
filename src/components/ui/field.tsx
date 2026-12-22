@@ -31,6 +31,9 @@ export function Field({
   error,
   children,
   className,
+  labelClassName,
+  hintClassName,
+  errorClassName,
 }: {
   label: string;
   htmlFor?: string;
@@ -38,14 +41,19 @@ export function Field({
   error?: string;
   children: React.ReactNode;
   className?: string;
+  labelClassName?: string;
+  hintClassName?: string;
+  errorClassName?: string;
 }) {
   return (
     <div className={cn('flex flex-col gap-1.5', className)}>
-      <Label htmlFor={htmlFor}>{label}</Label>
+      <Label htmlFor={htmlFor} className={labelClassName}>
+        {label}
+      </Label>
       {children}
-      {hint && !error ? <p className="text-xs leading-relaxed text-muted">{hint}</p> : null}
+      {hint && !error ? <p className={cn('text-xs leading-relaxed text-muted', hintClassName)}>{hint}</p> : null}
       {error ? (
-        <p role="alert" className="text-xs font-medium text-danger-600">
+        <p role="alert" className={cn('text-xs font-medium text-danger-600', errorClassName)}>
           {error}
         </p>
       ) : null}

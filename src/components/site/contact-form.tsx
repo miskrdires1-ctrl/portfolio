@@ -10,6 +10,10 @@ type Status = 'idle' | 'sending' | 'sent' | 'error';
 
 const LIMITS = { name: [2, 80], email: [5, 160], subject: [0, 120], message: [20, 4000] } as const;
 
+const DARK_FIELD =
+  'border-site-line bg-site-panel2 text-site-ink placeholder:text-site-muted focus:border-site-accent focus:ring-site-accent/15 aria-[invalid=true]:border-red-400';
+const FIELD_TEXT = { labelClassName: 'text-site-ink2', hintClassName: 'text-site-muted', errorClassName: 'text-red-300' };
+
 export function ContactForm() {
   const [status, setStatus] = useState<Status>('idle');
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -90,18 +94,18 @@ export function ContactForm() {
 
   if (status === 'sent') {
     return (
-      <div role="status" className="rounded-2xl border border-positive-500/25 bg-positive-50 p-6 text-center sm:p-8">
-        <span className="mx-auto grid size-12 place-items-center rounded-full bg-positive-500 text-white">
+      <div role="status" className="rounded-2xl border border-site-accent/30 bg-site-accent-soft p-6 text-center sm:p-8">
+        <span className="mx-auto grid size-12 place-items-center rounded-full bg-site-accent text-site-accent-ink">
           <CheckCircle2 className="size-6" />
         </span>
-        <h3 className="mt-4 text-lg font-semibold tracking-[-0.01em] text-ink">Message received</h3>
-        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-soft">
+        <h3 className="site-heading mt-4 text-[24px] text-site-ink">Message received</h3>
+        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-site-ink2">
           Thanks for reaching out. Your message is stored in the inbox and will be answered at the email address you provided.
         </p>
-        {emailNote ? <p className="mt-2 text-xs text-muted">{emailNote}</p> : null}
+        {emailNote ? <p className="mt-2 text-xs text-site-muted">{emailNote}</p> : null}
         <Button
-          variant="secondary"
-          className="mt-5"
+          variant="panel"
+          className="mt-5 rounded-full"
           onClick={() => {
             setStatus('idle');
             setErrors({});
@@ -116,16 +120,16 @@ export function ContactForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6" aria-label="Contact form">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="rounded-2xl border border-site-line bg-site-panel p-5 shadow-site sm:p-6" aria-label="Contact form">
       {formError ? (
-        <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-xl border border-danger-500/25 bg-danger-50 px-3.5 py-3 text-sm text-danger-600">
+        <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-400/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-300">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{formError}</span>
         </div>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Your name" htmlFor="contact-name" error={errors.name}>
+        <Field label="Your name" htmlFor="contact-name" error={errors.name} {...FIELD_TEXT}>
           <Input
             id="contact-name"
             name="name"
@@ -133,11 +137,12 @@ export function ContactForm() {
             placeholder="Jane Doe"
             required
             maxLength={80}
+            className={DARK_FIELD}
             aria-invalid={errors.name ? 'true' : undefined}
             aria-describedby={errors.name ? 'contact-name-error' : undefined}
           />
         </Field>
-        <Field label="Email address" htmlFor="contact-email" error={errors.email}>
+        <Field label="Email address" htmlFor="contact-email" error={errors.email} {...FIELD_TEXT}>
           <Input
             id="contact-email"
             name="email"
@@ -146,13 +151,14 @@ export function ContactForm() {
             placeholder="jane@company.com"
             required
             maxLength={160}
+            className={DARK_FIELD}
             aria-invalid={errors.email ? 'true' : undefined}
           />
         </Field>
       </div>
 
-      <Field label="Subject (optional)" htmlFor="contact-subject" error={errors.subject} className="mt-4">
-        <Input id="contact-subject" name="subject" placeholder="Project enquiry, APK distribution, collaboration…" maxLength={120} aria-invalid={errors.subject ? 'true' : undefined} />
+      <Field label="Subject (optional)" htmlFor="contact-subject" error={errors.subject} className="mt-4" {...FIELD_TEXT}>
+        <Input id="contact-subject" name="subject" placeholder="Project enquiry, APK distribution, collaboration…" maxLength={120} className={DARK_FIELD} aria-invalid={errors.subject ? 'true' : undefined} />
       </Field>
 
       <Field
@@ -161,6 +167,7 @@ export function ContactForm() {
         error={errors.message}
         hint={`${LIMITS.message[0]}–${LIMITS.message[1]} characters. Mention the system, timeline and what “done” looks like.`}
         className="mt-4"
+        {...FIELD_TEXT}
       >
         <Textarea
           id="contact-message"
@@ -169,6 +176,7 @@ export function ContactForm() {
           required
           maxLength={4000}
           placeholder="Tell me about the project, the users and the deadline…"
+          className={DARK_FIELD}
           aria-invalid={errors.message ? 'true' : undefined}
         />
       </Field>
@@ -179,11 +187,11 @@ export function ContactForm() {
         <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
       </div>
 
-      <div className="mt-5 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-        <p className="text-xs leading-relaxed text-muted">
+      <div className="mt-5 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <p className="text-xs leading-relaxed text-site-muted">
           Server-side validation, honeypot and rate limiting protect this form. Your email is only used to reply.
         </p>
-        <Button type="submit" size="lg" disabled={status === 'sending'} className="w-full shrink-0 sm:w-auto">
+        <Button type="submit" variant="accent" size="lg" disabled={status === 'sending'} className="w-full shrink-0 sm:w-auto">
           {status === 'sending' ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
           {status === 'sending' ? 'Sending…' : 'Send message'}
         </Button>

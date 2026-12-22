@@ -32,33 +32,40 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About"
-        title="Builder of school, hospitality and business software"
-        description="I’m miskrdires1-ctrl — I design and build complete systems: relational data models, APIs, responsive web consoles, Android apps and the deployment pipeline that carries them."
+        eyebrow="About Me"
+        title={
+          <>
+            Turning Ideas Into <span className="italic text-site-accent">Powerful</span> Solutions
+          </>
+        }
+        description={`I’m ${settings.display_name} — a ${settings.role_title.toLowerCase()} building complete systems: relational data models, APIs, responsive web consoles, Android apps and the deployment pipeline that carries them.`}
       >
         <div className="flex flex-wrap gap-3">
-          <Link href="/projects" className={buttonClass('default', 'default', 'bg-white text-navy-900 hover:bg-brand-50')}>
+          <Link href="/projects" className={buttonClass('accent', 'default')}>
             See the work <ArrowRight className="size-4" />
           </Link>
-          <a href={`https://github.com/${username}`} target="_blank" rel="noreferrer" className={buttonClass('outlineLight', 'default')}>
+          <a href={`https://github.com/${username}`} target="_blank" rel="noreferrer" className={buttonClass('panel', 'default')}>
             <GithubIcon className="size-4" /> github.com/{username}
           </a>
         </div>
       </PageHero>
 
-      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
-        <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <section className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-6">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <StatTile label="Public repositories" value={profile?.publicRepos ?? stats.repos} hint="live from GitHub" />
           <StatTile label="Curated case studies" value={stats.projects} hint="with features & architecture" />
           <StatTile label="APK files published" value={stats.apks} hint="with checksums" />
           <StatTile label="Skills tracked" value={skillCount || '—'} hint={`${categories.length} categories`} />
         </div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-12">
+        <div className="mt-14 grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Reveal>
-              <h2 className="text-[24px] font-bold tracking-[-0.02em] text-ink sm:text-[28px]">What I build</h2>
-              <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-ink-soft">
+              <p className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-site-accent">
+                <span className="h-px w-6 bg-site-accent/70" aria-hidden="true" /> What I build
+              </p>
+              <h2 className="site-heading mt-3 text-[26px] leading-tight text-site-ink sm:text-[32px]">Systems where operations meet software</h2>
+              <div className="mt-5 space-y-4 text-[15px] leading-relaxed text-site-ink2">
                 <p>
                   My work sits where operations meet software. School systems that replace paper registers and fragmented spreadsheets: QR attendance,
                   campus management, ID-card production at scale, role-governed configuration dashboards. Hospitality systems that connect the guest’s
@@ -77,16 +84,19 @@ export default async function AboutPage() {
               </div>
             </Reveal>
 
-            <Reveal className="mt-10">
-              <h2 className="text-[24px] font-bold tracking-[-0.02em] text-ink sm:text-[28px]">How I work</h2>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <Reveal className="mt-12">
+              <p className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-site-accent">
+                <span className="h-px w-6 bg-site-accent/70" aria-hidden="true" /> How I work
+              </p>
+              <h2 className="site-heading mt-3 text-[26px] leading-tight text-site-ink sm:text-[32px]">Principles behind every build</h2>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {PRINCIPLES.map((p) => (
-                  <div key={p.title} className="rounded-2xl border border-line bg-white p-5 shadow-card">
-                    <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700">
+                  <div key={p.title} className="rounded-2xl border border-site-line bg-site-panel p-5 transition-colors hover:border-site-accent/40">
+                    <span className="grid size-10 place-items-center rounded-xl bg-site-accent-soft text-site-accent">
                       <p.icon className="size-5" />
                     </span>
-                    <h3 className="mt-3.5 text-base font-semibold text-ink">{p.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.text}</p>
+                    <h3 className="mt-3.5 text-base font-semibold text-site-ink">{p.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-site-ink2">{p.text}</p>
                   </div>
                 ))}
               </div>
@@ -95,21 +105,21 @@ export default async function AboutPage() {
 
           <div className="space-y-5 lg:col-span-5">
             <Reveal>
-              <div className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-                <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">Focus areas</h3>
-                <ul className="mt-4 space-y-3.5">
+              <div className="rounded-2xl border border-site-line bg-site-panel p-5 sm:p-6">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">Focus areas</h3>
+                <ul className="mt-5 space-y-4">
                   {[
                     { icon: Code2, title: 'Web consoles & dashboards', text: 'Next.js App Router, TypeScript, Tailwind CSS — operational screens for owners, managers and admins.' },
                     { icon: Database, title: 'APIs & data platforms', text: 'NestJS, Prisma, PostgreSQL with row-level security, RBAC, audit trails and realtime events.' },
                     { icon: Smartphone, title: 'Android & offline-first', text: 'Kotlin, Jetpack Compose, Room, WorkManager — staff apps that keep working on a weak connection.' },
                   ].map((f) => (
                     <li key={f.title} className="flex items-start gap-3">
-                      <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-navy-900 text-white">
+                      <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl border border-site-line bg-site-panel2 text-site-accent">
                         <f.icon className="size-4" />
                       </span>
                       <div>
-                        <p className="text-sm font-semibold text-ink">{f.title}</p>
-                        <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{f.text}</p>
+                        <p className="text-sm font-semibold text-site-ink">{f.title}</p>
+                        <p className="mt-0.5 text-[13px] leading-relaxed text-site-muted">{f.text}</p>
                       </div>
                     </li>
                   ))}
@@ -118,48 +128,48 @@ export default async function AboutPage() {
             </Reveal>
 
             <Reveal>
-              <div className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-                <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">On GitHub</h3>
+              <div className="rounded-2xl border border-site-line bg-site-panel p-5 sm:p-6">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">On GitHub</h3>
                 {profile ? (
                   <div className="mt-4 space-y-2.5 text-sm">
-                    <p className="font-mono text-[15px] font-semibold text-ink">{profile.login}</p>
-                    {profile.bio ? <p className="text-muted">{profile.bio}</p> : null}
+                    <p className="font-mono text-[15px] font-semibold text-site-accent">{profile.login}</p>
+                    {profile.bio ? <p className="text-site-ink2">{profile.bio}</p> : null}
                     <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                      <div className="rounded-xl border border-line bg-canvas/70 px-2 py-2.5">
-                        <p className="tabular text-lg font-bold text-ink">{profile.publicRepos}</p>
-                        <p className="text-[11px] uppercase tracking-[0.08em] text-muted">Repos</p>
+                      <div className="rounded-xl border border-site-line2 bg-site-panel2 px-2 py-2.5">
+                        <p className="tabular text-lg font-bold text-site-ink">{profile.publicRepos}</p>
+                        <p className="text-[10.5px] uppercase tracking-[0.1em] text-site-muted">Repos</p>
                       </div>
-                      <div className="rounded-xl border border-line bg-canvas/70 px-2 py-2.5">
-                        <p className="tabular text-lg font-bold text-ink">{profile.followers}</p>
-                        <p className="text-[11px] uppercase tracking-[0.08em] text-muted">Followers</p>
+                      <div className="rounded-xl border border-site-line2 bg-site-panel2 px-2 py-2.5">
+                        <p className="tabular text-lg font-bold text-site-ink">{profile.followers}</p>
+                        <p className="text-[10.5px] uppercase tracking-[0.1em] text-site-muted">Followers</p>
                       </div>
-                      <div className="rounded-xl border border-line bg-canvas/70 px-2 py-2.5">
-                        <p className="tabular text-lg font-bold text-ink">{profile.following}</p>
-                        <p className="text-[11px] uppercase tracking-[0.08em] text-muted">Following</p>
+                      <div className="rounded-xl border border-site-line2 bg-site-panel2 px-2 py-2.5">
+                        <p className="tabular text-lg font-bold text-site-ink">{profile.following}</p>
+                        <p className="text-[10.5px] uppercase tracking-[0.1em] text-site-muted">Following</p>
                       </div>
                     </div>
                     {profile.githubCreatedAt ? (
-                      <p className="pt-1 text-xs text-muted">GitHub member since {formatDate(profile.githubCreatedAt, { month: 'long', day: false })}</p>
+                      <p className="pt-1 text-xs text-site-muted">GitHub member since {formatDate(profile.githubCreatedAt, { month: 'long', day: false })}</p>
                     ) : null}
-                    <a href={profile.htmlUrl} target="_blank" rel="noreferrer" className={buttonClass('secondary', 'default', 'mt-2 w-full')}>
+                    <a href={profile.htmlUrl} target="_blank" rel="noreferrer" className={buttonClass('panel', 'default', 'mt-2 w-full')}>
                       <GithubIcon className="size-4" /> Visit GitHub profile <ArrowUpRight className="size-4" />
                     </a>
                   </div>
                 ) : (
-                  <p className="mt-4 text-sm text-muted">Profile data appears after the first GitHub sync.</p>
+                  <p className="mt-4 text-sm text-site-muted">Profile data appears after the first GitHub sync.</p>
                 )}
               </div>
             </Reveal>
 
             <Reveal>
-              <div className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-                <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">Currently</h3>
-                <ul className="mt-4 space-y-2.5 text-sm text-ink-soft">
-                  <li className="flex items-center gap-2.5"><CheckCircle2 className="size-4 text-positive-500" /> {settings.availability || 'Open to new projects'}</li>
-                  {settings.location ? <li className="flex items-center gap-2.5"><CheckCircle2 className="size-4 text-positive-500" /> Based in {settings.location}</li> : null}
-                  <li className="flex items-center gap-2.5"><CheckCircle2 className="size-4 text-positive-500" /> Building on Next.js, NestJS, Prisma, PostgreSQL &amp; Kotlin</li>
+              <div className="rounded-2xl border border-site-accent/30 bg-site-accent-soft p-5 sm:p-6">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-accent">Currently</h3>
+                <ul className="mt-4 space-y-2.5 text-sm text-site-ink2">
+                  <li className="flex items-center gap-2.5"><CheckCircle2 className="size-4 shrink-0 text-site-accent" /> {settings.availability || 'Open to new projects'}</li>
+                  {settings.location ? <li className="flex items-center gap-2.5"><CheckCircle2 className="size-4 shrink-0 text-site-accent" /> Based in {settings.location}</li> : null}
+                  <li className="flex items-center gap-2.5"><CheckCircle2 className="size-4 shrink-0 text-site-accent" /> Building on Next.js, NestJS, Prisma, PostgreSQL &amp; Kotlin</li>
                 </ul>
-                <Link href="/contact" className={buttonClass('default', 'default', 'mt-5 w-full')}>
+                <Link href="/contact" className={buttonClass('accent', 'default', 'mt-5 w-full')}>
                   Get in touch <ArrowRight className="size-4" />
                 </Link>
               </div>

@@ -15,13 +15,19 @@ export default async function AdminSettingsPage() {
 
   const fields: { key: keyof typeof settings; label: string; hint?: string; type?: string; placeholder?: string }[] = [
     { key: 'site_title', label: 'Site title', hint: 'Browser tab and search title.' },
-    { key: 'site_tagline', label: 'Site tagline', hint: 'Shown in metadata and social cards.' },
-    { key: 'contact_email', label: 'Contact email', hint: 'Public email shown on Contact and in the footer. Leave empty to hide it.', type: 'email', placeholder: 'you@example.com' },
+    { key: 'site_tagline', label: 'Site tagline', hint: 'Hero paragraph, metadata and social cards.' },
+    { key: 'display_name', label: 'Display name', hint: 'Shown in the logo, hero heading and footer.' },
+    { key: 'role_title', label: 'Role / headline', hint: 'Shown under the logo and under your name in the hero.' },
+    { key: 'contact_email', label: 'Contact email', hint: 'Public email shown on Contact, in the footer and in the CV. Leave empty to hide it.', type: 'email', placeholder: 'you@example.com' },
+    { key: 'phone', label: 'Phone', hint: 'Optional — shown in the footer, Contact page and CV.', type: 'tel', placeholder: '+251 …' },
     { key: 'github_username', label: 'GitHub username', hint: 'Used for GitHub sync and the profile link.' },
-    { key: 'location', label: 'Location', hint: 'Optional — e.g. Addis Ababa, Ethiopia.', placeholder: 'Addis Ababa, Ethiopia' },
-    { key: 'availability', label: 'Availability', hint: 'Short status line shown on the About page.' },
+    { key: 'location', label: 'Location', hint: 'Shown in the footer and Contact page.', placeholder: 'Addis Ababa, Ethiopia' },
+    { key: 'availability', label: 'Availability', hint: 'Status pill shown in the hero and on the About page.' },
     { key: 'linkedin_url', label: 'LinkedIn URL', hint: 'Optional — full https:// link.', type: 'url', placeholder: 'https://linkedin.com/in/…' },
     { key: 'twitter_url', label: 'X / Twitter URL', hint: 'Optional — full https:// link.', type: 'url', placeholder: 'https://x.com/…' },
+    { key: 'telegram_url', label: 'Telegram URL', hint: 'Optional — full https:// link.', type: 'url', placeholder: 'https://t.me/…' },
+    { key: 'youtube_url', label: 'YouTube URL', hint: 'Optional — full https:// link.', type: 'url', placeholder: 'https://youtube.com/@…' },
+    { key: 'cv_url', label: 'CV link override', hint: 'Optional. Leave empty to serve the generated CV PDF at /api/cv.', type: 'url', placeholder: 'https://…' },
   ];
 
   return (

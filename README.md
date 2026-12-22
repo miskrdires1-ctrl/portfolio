@@ -10,7 +10,7 @@ Built with **Next.js 15 (App Router) + TypeScript**, **Tailwind CSS v4**, **Fram
 
 | Page | What it shows |
 | --- | --- |
-| `/` Home | Introduction, live deployment shortcuts, headline stats, featured case studies, GitHub repository teaser |
+| `/` Home | Hero with availability + CV download, real stats, About Me, featured case studies, skills / APK / experience / certificates panels, live deployments and GitHub strip |
 | `/about` About | Background, availability, capabilities, working approach |
 | `/projects` Projects | Curated case studies first, then the full GitHub repository index (synced) |
 | `/projects/[slug]` Project detail | Case study, features, architecture, screenshots, tech stack, links to code and live app |
@@ -22,6 +22,12 @@ Built with **Next.js 15 (App Router) + TypeScript**, **Tailwind CSS v4**, **Fram
 | `/admin` Admin console | Dashboard to manage everything below (login required) |
 
 Public pages are server-rendered, responsive (desktop / tablet / mobile), with per-page metadata, Open Graph + Twitter images, `sitemap.xml`, `robots.txt` and JSON-LD structured data.
+
+### Design and theme
+
+The public site uses a dark, lime-accented theme (Playfair Display headings + Poppins body) with a light theme toggle in the navigation bar; the choice is stored in `localStorage` (`pf-theme`) and applied before first paint.
+
+**Download CV** links to `GET /api/cv`, which generates a PDF from the database (settings, experience, skills, selected projects) with `pdfkit`. Set the *CV link override* setting to point the button at an external CV instead.
 
 ### Live links policy
 
@@ -38,7 +44,7 @@ Everything on the public site can be changed here without touching code:
 - **Certificates** — add/edit/delete credentials with image upload and verification URL.
 - **Experience** and **Skills** — full CRUD with ordering.
 - **Messages** — inbox for contact-form submissions with status workflow (new / read / replied / archived / spam) and email reply shortcut.
-- **Settings** — site title, tagline, contact email, GitHub username, location, availability, social URLs, contact intro; change admin password.
+- **Settings** — site title, tagline, display name, role/headline, contact email, phone, GitHub username, location, availability, social URLs (LinkedIn, X/Twitter, Telegram, YouTube), CV link override, contact intro; change admin password.
 
 Authentication uses database-backed sessions (`pf_session` HTTP-only cookie, SHA-256 token hash in the `Session` table), **scrypt** password hashes with a per-password salt, and throttled login attempts.
 
@@ -143,7 +149,7 @@ scripts/embedded-pg.mjs  # Starts embedded PostgreSQL on port 54330
 src/
   app/(site)/            # Public pages (home, about, projects, android, skills, ...)
   app/admin/             # Login + dashboard pages and server actions
-  app/api/               # /api/contact, /api/health, /api/media/[id]
+  app/api/               # /api/contact, /api/cv, /api/health, /api/media/[id]
   components/site/       # Navbar, footer, cards, APK library, repo explorer, contact form
   components/admin/      # Admin shell, action forms, project/certificate/experience forms
   components/ui/         # Button, badge, card, fields

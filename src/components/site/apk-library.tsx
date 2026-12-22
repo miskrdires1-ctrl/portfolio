@@ -48,6 +48,8 @@ type ReleaseGroup = {
   assets: ApkRow[];
 };
 
+const FIELD_DARK = 'border-site-line bg-site-panel2 text-site-ink placeholder:text-site-muted focus:border-site-accent focus:ring-site-accent/15';
+
 export function ApkLibrary({ assets, compact = false }: { assets: ApkRow[]; compact?: boolean }) {
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState('all');
@@ -108,20 +110,20 @@ export function ApkLibrary({ assets, compact = false }: { assets: ApkRow[]; comp
 
   return (
     <div>
-      <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-3 shadow-card sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-2xl border border-site-line bg-site-panel p-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-faint" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-site-muted" aria-hidden="true" />
           <Input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search APKs by app, package, version or filename…"
-            className="pl-9"
+            className={`pl-9 ${FIELD_DARK}`}
             aria-label="Search APKs"
           />
         </div>
         <div className="flex gap-2">
-          <Select value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Filter by release" className="sm:w-64">
+          <Select value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Filter by release" className={`sm:w-64 ${FIELD_DARK}`}>
             <option value="all">All releases ({groups.length})</option>
             {groups.map((g) => (
               <option key={g.releaseId} value={g.releaseId}>
@@ -129,7 +131,7 @@ export function ApkLibrary({ assets, compact = false }: { assets: ApkRow[]; comp
               </option>
             ))}
           </Select>
-          <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sort APKs" className="sm:w-40">
+          <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} aria-label="Sort APKs" className={`sm:w-40 ${FIELD_DARK}`}>
             <option value="newest">Newest first</option>
             <option value="name">Name (A–Z)</option>
             <option value="size">Largest first</option>
@@ -137,8 +139,8 @@ export function ApkLibrary({ assets, compact = false }: { assets: ApkRow[]; comp
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-muted" aria-live="polite">
-        Showing <span className="font-semibold text-ink-soft">{matchCount}</span> of {assets.length} APK files in {filteredGroups.length} release
+      <p className="mt-3 text-xs text-site-muted" aria-live="polite">
+        Showing <span className="font-semibold text-site-ink">{matchCount}</span> of {assets.length} APK files in {filteredGroups.length} release
         {filteredGroups.length === 1 ? '' : 's'}
         {query || group !== 'all' ? (
           <button
@@ -147,7 +149,7 @@ export function ApkLibrary({ assets, compact = false }: { assets: ApkRow[]; comp
               setQuery('');
               setGroup('all');
             }}
-            className="ml-2 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-brand-700 hover:bg-brand-50"
+            className="ml-2 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-site-accent hover:bg-site-accent-soft"
           >
             <X className="size-3" /> Clear filters
           </button>
@@ -155,72 +157,81 @@ export function ApkLibrary({ assets, compact = false }: { assets: ApkRow[]; comp
       </p>
 
       {filteredGroups.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-white/60 px-6 py-12 text-center">
-          <Smartphone className="mx-auto size-8 text-faint" />
-          <p className="mt-3 text-sm font-semibold text-ink">No APK matches that search</p>
-          <p className="mt-1 text-sm text-muted">Try the app name, package id (for example com.example.qrattendancemanager) or a version number.</p>
+        <div className="mt-4 rounded-2xl border border-dashed border-site-line bg-site-panel/50 px-6 py-12 text-center">
+          <Smartphone className="mx-auto size-8 text-site-muted" />
+          <p className="mt-3 text-sm font-semibold text-site-ink">No APK matches that search</p>
+          <p className="mt-1 text-sm text-site-muted">Try the app name, package id (for example com.example.qrattendancemanager) or a version number.</p>
         </div>
       ) : (
         <div className="mt-5 space-y-6">
           {filteredGroups.map((g) => (
-            <section key={g.releaseId} className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-              <header className="flex flex-col gap-2 border-b border-line bg-canvas/60 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <section key={g.releaseId} className="overflow-hidden rounded-2xl border border-site-line bg-site-panel">
+              <header className="flex flex-col gap-2 border-b border-site-line bg-site-panel2/50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[13px] font-semibold text-ink">{g.tagName}</span>
-                    <Badge variant="outline">{g.repoFullName.split('/')[1]}</Badge>
-                    {g.prerelease ? <Badge variant="warn">Pre-release</Badge> : null}
-                    {g.featured ? <Badge variant="brand">Featured</Badge> : null}
+                    <span className="font-mono text-[13px] font-semibold text-site-accent">{g.tagName}</span>
+                    <Badge variant="panel">{g.repoFullName.split('/')[1]}</Badge>
+                    {g.prerelease ? (
+                      <span className="inline-flex items-center rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-amber-300">
+                        Pre-release
+                      </span>
+                    ) : null}
+                    {g.featured ? <Badge variant="accent">Featured</Badge> : null}
                   </div>
-                  <p className="mt-1 text-sm font-medium text-ink-soft">{g.releaseName}</p>
+                  <p className="mt-1 text-sm font-medium text-site-ink2">{g.releaseName}</p>
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs text-muted">
+                <div className="flex shrink-0 flex-wrap items-center gap-2 text-xs text-site-muted">
                   <span>{g.assets.length} APK{g.assets.length === 1 ? '' : 's'}</span>
                   <span aria-hidden="true">·</span>
                   <span>{formatDate(g.publishedAt)}</span>
                   {g.releaseUrl ? (
-                    <a href={g.releaseUrl} target="_blank" rel="noreferrer" className="rounded-md border border-line bg-white px-2 py-1 font-medium text-ink-soft hover:border-line-strong hover:text-ink">
+                    <a
+                      href={g.releaseUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-full border border-site-line bg-site-panel2 px-2.5 py-1 font-medium text-site-ink2 transition-colors hover:border-site-accent/50 hover:text-site-ink"
+                    >
                       GitHub release
                     </a>
                   ) : null}
                   {g.projectSlug ? (
-                    <Link href={`/projects/${g.projectSlug}`} className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-semibold text-brand-700 hover:bg-brand-50">
+                    <Link href={`/projects/${g.projectSlug}`} className="inline-flex items-center gap-1 rounded-full px-2 py-1 font-semibold text-site-accent hover:bg-site-accent-soft">
                       Case study <ArrowRight className="size-3.5" />
                     </Link>
                   ) : null}
                 </div>
               </header>
 
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-site-line2">
                 {g.assets.map((a) => (
                   <li key={a.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                     <div className="flex min-w-0 items-start gap-3">
-                      <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-gradient-to-br from-brand-50 to-white text-brand-700">
+                      <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl border border-site-line bg-site-panel2 text-site-accent">
                         <Package className="size-5" aria-hidden="true" />
                       </span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{a.appName || a.name}</p>
-                          {a.versionName ? <Badge variant="brand">v{a.versionName}</Badge> : null}
-                          {a.versionCode !== null ? <span className="font-mono text-[11px] text-faint">code {a.versionCode}</span> : null}
+                          <p className="text-[15px] font-semibold tracking-[-0.01em] text-site-ink">{a.appName || a.name}</p>
+                          {a.versionName ? <Badge variant="accent">v{a.versionName}</Badge> : null}
+                          {a.versionCode !== null ? <span className="font-mono text-[11px] text-site-muted">code {a.versionCode}</span> : null}
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                          {a.packageName ? <span className="font-mono text-ink-soft">{a.packageName}</span> : null}
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-site-muted">
+                          {a.packageName ? <span className="font-mono text-site-ink2">{a.packageName}</span> : null}
                           <span className="font-mono">{a.name}</span>
                         </div>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                          <span className="tabular font-semibold text-ink-soft">{formatBytes(a.size)}</span>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-site-muted">
+                          <span className="tabular font-semibold text-site-ink2">{formatBytes(a.size)}</span>
                           <span>Built {a.builtAt ? formatDate(a.builtAt, { day: false }) : formatMonth((a.publishedAt ?? '').slice(0, 7))}</span>
                           {a.downloadCount > 0 ? <span>{a.downloadCount} GitHub downloads</span> : null}
                           {a.sha256 ? (
                             <span className="inline-flex items-center gap-1.5" title={a.sha256}>
-                              <ShieldCheck className="size-3.5 text-positive-600" aria-hidden="true" />
+                              <ShieldCheck className="size-3.5 text-site-accent" aria-hidden="true" />
                               <span className="font-mono">SHA-256 {shortSha(a.sha256)}</span>
                               <CopyButton value={a.sha256} label="Copy hash" className="h-6" />
                             </span>
                           ) : null}
                         </div>
-                        {a.notes && !compact ? <p className="mt-1.5 text-xs leading-relaxed text-muted">{a.notes}</p> : null}
+                        {a.notes && !compact ? <p className="mt-1.5 text-xs leading-relaxed text-site-muted">{a.notes}</p> : null}
                       </div>
                     </div>
                     <a
@@ -228,7 +239,7 @@ export function ApkLibrary({ assets, compact = false }: { assets: ApkRow[]; comp
                       target="_blank"
                       rel="noreferrer"
                       download
-                      className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white shadow-[0_10px_24px_-12px_rgba(10,102,194,0.85)] transition-colors hover:bg-brand-700"
+                      className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-site-accent px-4 text-sm font-semibold text-site-accent-ink shadow-[0_14px_30px_-16px_var(--site-glow-strong)] transition-all hover:brightness-110"
                       aria-label={`Download ${a.appName || a.name}${a.versionName ? ` version ${a.versionName}` : ''} (${formatBytes(a.size)})`}
                     >
                       <Download className="size-4" /> Download APK

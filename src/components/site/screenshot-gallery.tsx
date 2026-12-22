@@ -39,16 +39,16 @@ export function ScreenshotGallery({ shots }: { shots: GalleryShot[] }) {
             key={shot.id}
             type="button"
             onClick={() => setIndex(i)}
-            className="group relative overflow-hidden rounded-xl border border-line bg-navy-950 text-left shadow-card transition-all hover:-translate-y-0.5 hover:shadow-lift"
+            className="group relative overflow-hidden rounded-xl border border-site-line bg-[#070d09] text-left shadow-site transition-all hover:-translate-y-0.5 hover:border-site-accent/45"
             aria-label={`Enlarge screenshot: ${shot.caption || `Screenshot ${i + 1}`}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={shot.url} alt={shot.caption || `Screenshot ${i + 1}`} className="aspect-[16/10] w-full object-cover object-top" loading="lazy" />
-            <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-lg bg-navy-950/70 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+            <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-lg bg-[#050806]/70 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
               <Maximize2 className="size-4" />
             </span>
             {shot.caption ? (
-              <span className="block border-t border-line bg-white px-3.5 py-2.5 text-[13px] font-medium text-ink-soft">{shot.caption}</span>
+              <span className="block border-t border-site-line bg-site-panel px-3.5 py-2.5 text-[13px] font-medium text-site-ink2">{shot.caption}</span>
             ) : null}
           </button>
         ))}
@@ -59,7 +59,7 @@ export function ScreenshotGallery({ shots }: { shots: GalleryShot[] }) {
           role="dialog"
           aria-modal="true"
           aria-label="Screenshot viewer"
-          className="fixed inset-0 z-[100] flex flex-col bg-navy-950/92 p-4 backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-[100] flex flex-col bg-[#050806]/94 p-4 backdrop-blur-sm sm:p-8"
           onClick={close}
         >
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 text-white">
@@ -72,14 +72,14 @@ export function ScreenshotGallery({ shots }: { shots: GalleryShot[] }) {
           </div>
           <div className="relative mx-auto flex min-h-0 w-full max-w-5xl flex-1 items-center justify-center py-4" onClick={(e) => e.stopPropagation()}>
             {shots.length > 1 ? (
-              <button type="button" onClick={() => step(-1)} className="absolute left-0 z-10 grid size-10 place-items-center rounded-full border border-white/20 bg-navy-950/70 text-white hover:bg-white/15" aria-label="Previous screenshot">
+              <button type="button" onClick={() => step(-1)} className="absolute left-0 z-10 grid size-10 place-items-center rounded-full border border-white/20 bg-[#050806]/70 text-white hover:bg-white/15" aria-label="Previous screenshot">
                 <ChevronLeft className="size-5" />
               </button>
             ) : null}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={active.url} alt={active.caption || 'Screenshot'} className="max-h-full max-w-full rounded-xl border border-white/10 object-contain shadow-2xl" />
             {shots.length > 1 ? (
-              <button type="button" onClick={() => step(1)} className="absolute right-0 z-10 grid size-10 place-items-center rounded-full border border-white/20 bg-navy-950/70 text-white hover:bg-white/15" aria-label="Next screenshot">
+              <button type="button" onClick={() => step(1)} className="absolute right-0 z-10 grid size-10 place-items-center rounded-full border border-white/20 bg-[#050806]/70 text-white hover:bg-white/15" aria-label="Next screenshot">
                 <ChevronRight className="size-5" />
               </button>
             ) : null}

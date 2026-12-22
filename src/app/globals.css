@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
+  /* Light tokens — used by the admin console */
   --color-canvas: #f2f4f7;
   --color-surface: #ffffff;
   --color-line: #e1e6ed;
@@ -47,6 +49,61 @@
   --shadow-navy: 0 24px 60px -28px rgba(7, 20, 38, 0.75);
 }
 
+/* ---------------------------------------------------------------------------
+   Public site theme — dark by default, light when <html data-theme="light">
+   --------------------------------------------------------------------------- */
+:root {
+  --site-bg: #050806;
+  --site-bg-soft: #070d09;
+  --site-panel: #0b130e;
+  --site-panel2: #101b14;
+  --site-line: rgba(163, 230, 53, 0.16);
+  --site-line2: rgba(255, 255, 255, 0.08);
+  --site-ink: #f3f7ef;
+  --site-ink2: #c2cec0;
+  --site-muted: #86968a;
+  --site-accent: #b4f03c;
+  --site-accent-soft: rgba(180, 240, 60, 0.11);
+  --site-accent-ink: #0a1407;
+  --site-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8);
+  --site-glow-strong: rgba(163, 230, 53, 0.22);
+  --site-glow-soft: rgba(163, 230, 53, 0.08);
+}
+
+[data-theme="light"] {
+  --site-bg: #f4f7ee;
+  --site-bg-soft: #ffffff;
+  --site-panel: #ffffff;
+  --site-panel2: #eef3e4;
+  --site-line: rgba(63, 98, 18, 0.18);
+  --site-line2: rgba(15, 30, 15, 0.1);
+  --site-ink: #0d160e;
+  --site-ink2: #33402f;
+  --site-muted: #60705f;
+  --site-accent: #4d7c0f;
+  --site-accent-soft: rgba(77, 124, 15, 0.1);
+  --site-accent-ink: #ffffff;
+  --site-shadow: 0 24px 50px -30px rgba(20, 40, 20, 0.35);
+  --site-glow-strong: rgba(101, 163, 13, 0.16);
+  --site-glow-soft: rgba(101, 163, 13, 0.07);
+}
+
+@theme inline {
+  --color-site-bg: var(--site-bg);
+  --color-site-soft: var(--site-bg-soft);
+  --color-site-panel: var(--site-panel);
+  --color-site-panel2: var(--site-panel2);
+  --color-site-line: var(--site-line);
+  --color-site-line2: var(--site-line2);
+  --color-site-ink: var(--site-ink);
+  --color-site-ink2: var(--site-ink2);
+  --color-site-muted: var(--site-muted);
+  --color-site-accent: var(--site-accent);
+  --color-site-accent-soft: var(--site-accent-soft);
+  --color-site-accent-ink: var(--site-accent-ink);
+  --shadow-site: var(--site-shadow);
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -60,14 +117,18 @@ body {
 }
 
 ::selection {
-  background: var(--color-brand-600);
-  color: #fff;
+  background: var(--site-accent);
+  color: var(--site-accent-ink);
 }
 
 :focus-visible {
   outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+.site-root :focus-visible {
+  outline-color: var(--site-accent);
 }
 
 .tabular {
@@ -88,6 +149,51 @@ body {
     linear-gradient(160deg, #071426 0%, #0a1e3a 55%, #0c2a52 100%);
 }
 
+/* --- Public site decorative helpers --- */
+.site-grid {
+  background-image:
+    linear-gradient(to right, var(--site-glow-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--site-glow-soft) 1px, transparent 1px);
+  background-size: 52px 52px;
+}
+
+.site-glow {
+  background:
+    radial-gradient(58% 72% at 82% 18%, var(--site-glow-strong) 0%, transparent 62%),
+    radial-gradient(46% 60% at 8% 0%, var(--site-glow-soft) 0%, transparent 60%),
+    linear-gradient(180deg, var(--site-bg-soft) 0%, var(--site-bg) 100%);
+}
+
+.site-card-glow {
+  background: radial-gradient(70% 90% at 100% 0%, var(--site-glow-strong) 0%, transparent 60%);
+}
+
+.site-heading {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.site-root {
+  background: var(--site-bg);
+  color: var(--site-ink);
+}
+
+.site-root ::selection {
+  background: var(--site-accent);
+  color: var(--site-accent-ink);
+}
+
 .prose-case p {
   margin-top: 0.85rem;
   line-height: 1.75;
@@ -102,6 +208,16 @@ body {
 }
 
 .prose-case p:first-child {
+  margin-top: 0;
+}
+
+.site-prose p {
+  margin-top: 0.9rem;
+  line-height: 1.8;
+  color: var(--site-ink2);
+}
+
+.site-prose p:first-child {
   margin-top: 0;
 }
 
