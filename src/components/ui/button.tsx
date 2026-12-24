@@ -17,9 +17,9 @@ export const buttonVariants = cva(
         link: 'text-brand-600 underline-offset-4 hover:underline',
         // Public site (dark) variants
         accent:
-          'btn-sheen rounded-full bg-site-accent text-site-accent-ink shadow-[0_16px_36px_-18px_rgba(180,240,60,0.65)] hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-site-accent',
+          'btn-sheen bg-gradient-accent rounded-full text-site-accent-ink shadow-[0_16px_36px_-18px_rgba(61,220,151,0.6)] hover:-translate-y-0.5 hover:brightness-110 focus-visible:outline-site-accent',
         accentOutline:
-          'rounded-full border border-site-accent/50 bg-transparent text-site-accent hover:border-site-accent hover:bg-site-accent-soft focus-visible:outline-site-accent',
+          'rounded-full border border-site-line bg-site-panel text-site-ink hover:border-site-accent/60 hover:bg-site-accent-soft hover:text-site-accent focus-visible:outline-site-accent',
         accentSoft:
           'rounded-full bg-site-accent-soft text-site-accent hover:bg-site-accent hover:text-site-accent-ink focus-visible:outline-site-accent',
         panel:

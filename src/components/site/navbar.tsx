@@ -3,32 +3,23 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Menu, X, ArrowUpRight, Download } from 'lucide-react';
-import { ThemeToggle } from '@/components/site/theme-toggle';
+import { ArrowRight, Download, Menu, X } from 'lucide-react';
 import { CopyEmailButton } from '@/components/site/copy-email-button';
 import { cn } from '@/lib/utils';
 
 const NAV = [
   { href: '/', label: 'Home' },
-  { href: '/about', label: 'About' },
   { href: '/projects', label: 'Projects' },
   { href: '/android', label: 'Android Apps' },
-  { href: '/skills', label: 'Skills' },
-  { href: '/experience', label: 'Experience' },
   { href: '/certificates', label: 'Certificates' },
+  { href: '/experience', label: 'Experience' },
+  { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ];
 
 function isActive(pathname: string, href: string) {
   if (href === '/') return pathname === '/';
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function initialsOf(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'MD';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 export function Navbar({
@@ -51,19 +42,19 @@ export function Navbar({
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-site-line/70 bg-site-bg/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-site-line/70 bg-site-bg/75 backdrop-blur-xl">
       <div className="mx-auto flex h-[70px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label={`${displayName} — home`}>
-          <span className="grid size-10 place-items-center rounded-xl bg-site-accent text-[15px] font-bold tracking-[-0.02em] text-site-accent-ink shadow-[0_10px_24px_-10px_var(--site-glow-strong)] transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105 group-active:scale-95">
-            {initialsOf(displayName)}
+        <Link href="/" className="group flex shrink-0 items-center gap-3" aria-label={`${displayName} — home`}>
+          <span className="text-gradient-accent text-[24px] font-bold leading-none tracking-[-0.04em] transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+            MD
           </span>
           <span className="flex flex-col leading-none">
             <span className="text-[15px] font-semibold tracking-[-0.01em] text-site-ink">{displayName}</span>
-            <span className="mt-1 hidden text-[10.5px] font-medium uppercase tracking-[0.14em] text-site-muted md:block">{roleTitle}</span>
+            <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-site-muted">{roleTitle}</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {NAV.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -72,8 +63,8 @@ export function Navbar({
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors',
-                  active ? 'text-site-accent' : 'text-site-ink2 hover:text-site-ink',
+                  'relative rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors',
+                  active ? 'text-site-ink' : 'text-site-ink2 hover:text-site-ink',
                 )}
               >
                 {item.label}
@@ -84,18 +75,15 @@ export function Navbar({
         </nav>
 
         <div className="flex items-center gap-2">
-          {contactEmail ? <CopyEmailButton email={contactEmail} variant="icon" className="hidden sm:grid" /> : null}
-          <ThemeToggle />
-          <a
-            href={cvHref}
-            {...(externalCv ? { target: '_blank', rel: 'noreferrer' } : { download: '' })}
-            className="hidden h-9 items-center gap-1.5 rounded-full border border-site-accent/50 px-3.5 text-[13px] font-semibold text-site-accent transition-colors hover:border-site-accent hover:bg-site-accent-soft sm:inline-flex"
+          <Link
+            href="/contact"
+            className="btn-sheen bg-gradient-accent hidden h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold text-site-accent-ink shadow-[0_12px_28px_-14px_rgba(61,220,151,0.6)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] sm:inline-flex"
           >
-            <Download className="size-3.5" /> Download CV
-          </a>
+            Hire Me <ArrowRight className="size-3.5" />
+          </Link>
           <button
             type="button"
-            className="grid size-9 place-items-center rounded-full border border-site-line bg-site-panel text-site-ink xl:hidden"
+            className="grid size-9 place-items-center rounded-full border border-site-line bg-site-panel text-site-ink lg:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -107,7 +95,7 @@ export function Navbar({
       </div>
 
       {open ? (
-        <div id="mobile-nav" className="border-t border-site-line bg-site-panel xl:hidden">
+        <div id="mobile-nav" className="border-t border-site-line bg-site-bg/95 backdrop-blur-xl lg:hidden">
           <nav className="mx-auto grid max-w-[1240px] grid-cols-2 gap-1 px-4 py-3 sm:px-6" aria-label="Mobile">
             {NAV.map((item) => (
               <Link
@@ -122,22 +110,20 @@ export function Navbar({
                 {item.label}
               </Link>
             ))}
+            {contactEmail ? <CopyEmailButton email={contactEmail} variant="panel" className="col-span-2 mt-1 h-10 w-full active:scale-[0.98]" /> : null}
+            <Link
+              href="/contact"
+              className="btn-sheen bg-gradient-accent col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-semibold text-site-accent-ink active:scale-[0.98]"
+            >
+              Hire Me <ArrowRight className="size-4" />
+            </Link>
             <a
               href={cvHref}
               {...(externalCv ? { target: '_blank', rel: 'noreferrer' } : { download: '' })}
-              className="col-span-2 mt-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-site-accent/50 text-sm font-semibold text-site-accent active:scale-[0.98]"
+              className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-site-line text-sm font-medium text-site-ink2 active:scale-[0.98]"
             >
               <Download className="size-4" /> Download CV
             </a>
-            {contactEmail ? (
-              <CopyEmailButton email={contactEmail} variant="panel" className="col-span-2 h-10 w-full active:scale-[0.98]" />
-            ) : null}
-            <Link
-              href="/contact"
-              className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-site-accent text-sm font-semibold text-site-accent-ink"
-            >
-              Contact Me <ArrowUpRight className="size-4" />
-            </Link>
           </nav>
         </div>
       ) : null}

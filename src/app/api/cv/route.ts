@@ -8,12 +8,12 @@ import { formatMonth } from '@/lib/utils';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const INK = '#0d160e';
-const BODY = '#26302a';
-const MUTED = '#5b6b5f';
-const LIME_DARK = '#3f6212';
-const LIME = '#84cc16';
-const LINE = '#dfe7d3';
+const INK = '#0b1a14';
+const BODY = '#233029';
+const MUTED = '#5b6b64';
+const LIME_DARK = '#15803d';
+const LIME = '#1fbf7a';
+const LINE = '#d5e6dd';
 const LEFT = 50;
 const WIDTH = 495;
 

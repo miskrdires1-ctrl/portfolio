@@ -2,7 +2,7 @@
 
 @theme {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-display: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* Light tokens — used by the admin console */
@@ -50,48 +50,29 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Public site theme — dark by default, light when <html data-theme="light">
+   Public site theme — dark emerald
    --------------------------------------------------------------------------- */
 :root {
-  --site-bg: #050806;
-  --site-bg-soft: #070d09;
-  --site-panel: rgba(15, 26, 19, 0.66);
-  --site-panel2: rgba(22, 36, 26, 0.62);
-  --site-line: rgba(163, 230, 53, 0.16);
-  --site-line2: rgba(255, 255, 255, 0.08);
-  --site-ink: #f3f7ef;
-  --site-ink2: #c2cec0;
-  --site-muted: #86968a;
-  --site-accent: #b4f03c;
-  --site-accent-soft: rgba(180, 240, 60, 0.11);
-  --site-accent-ink: #0a1407;
-  --site-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8);
-  --site-glow-strong: rgba(163, 230, 53, 0.22);
-  --site-glow-soft: rgba(163, 230, 53, 0.08);
+  --site-bg: #050a08;
+  --site-bg-soft: #07110e;
+  --site-panel: rgba(12, 23, 19, 0.72);
+  --site-panel2: rgba(19, 33, 28, 0.66);
+  --site-line: rgba(255, 255, 255, 0.08);
+  --site-line2: rgba(255, 255, 255, 0.06);
+  --site-ink: #f1f7f4;
+  --site-ink2: #a9b9b2;
+  --site-muted: #73837c;
+  --site-accent: #3ddc97;
+  --site-accent-2: #86f3bd;
+  --site-accent-deep: #1fbf7a;
+  --site-accent-soft: rgba(61, 220, 151, 0.1);
+  --site-accent-ink: #04150d;
+  --site-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.85);
+  --site-glow-strong: rgba(61, 220, 151, 0.2);
+  --site-glow-soft: rgba(61, 220, 151, 0.07);
   --site-glass-hi: rgba(255, 255, 255, 0.07);
   --site-glass-blur: 16px;
-  --site-ring: rgba(180, 240, 60, 0.16);
-}
-
-[data-theme="light"] {
-  --site-bg: #f4f7ee;
-  --site-bg-soft: #ffffff;
-  --site-panel: rgba(255, 255, 255, 0.72);
-  --site-panel2: rgba(235, 241, 224, 0.72);
-  --site-line: rgba(63, 98, 18, 0.18);
-  --site-line2: rgba(15, 30, 15, 0.1);
-  --site-ink: #0d160e;
-  --site-ink2: #33402f;
-  --site-muted: #60705f;
-  --site-accent: #4d7c0f;
-  --site-accent-soft: rgba(77, 124, 15, 0.1);
-  --site-accent-ink: #ffffff;
-  --site-shadow: 0 24px 50px -30px rgba(20, 40, 20, 0.35);
-  --site-glow-strong: rgba(101, 163, 13, 0.16);
-  --site-glow-soft: rgba(101, 163, 13, 0.07);
-  --site-glass-hi: rgba(255, 255, 255, 0.85);
-  --site-glass-blur: 14px;
-  --site-ring: rgba(77, 124, 15, 0.2);
+  --site-ring: rgba(61, 220, 151, 0.18);
 }
 
 @theme inline {
@@ -181,8 +162,25 @@ body {
 }
 
 .site-heading {
-  font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.site-heading .italic,
+.site-heading.italic {
+  font-style: normal;
+}
+
+.text-gradient-accent {
+  background-image: linear-gradient(96deg, var(--site-accent-2) 0%, var(--site-accent) 48%, var(--site-accent-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-gradient-accent {
+  background-image: linear-gradient(96deg, var(--site-accent-2) 0%, var(--site-accent) 52%, var(--site-accent-deep) 100%);
 }
 
 .font-display {
@@ -199,9 +197,9 @@ body {
 .site-root {
   background-color: var(--site-bg);
   background-image:
-    radial-gradient(46% 32% at 82% 0%, var(--site-glow-strong), transparent 68%),
-    radial-gradient(40% 30% at 4% 22%, var(--site-glow-soft), transparent 70%),
-    radial-gradient(36% 28% at 96% 62%, var(--site-glow-soft), transparent 72%);
+    radial-gradient(46% 34% at 78% 0%, rgba(61, 220, 151, 0.16), transparent 68%),
+    radial-gradient(38% 30% at 2% 16%, rgba(45, 212, 191, 0.07), transparent 70%),
+    radial-gradient(36% 28% at 98% 58%, rgba(61, 220, 151, 0.06), transparent 72%);
   color: var(--site-ink);
 }
 

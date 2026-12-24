@@ -16,7 +16,7 @@ export function MobileCta({ email }: { email: string | null | undefined }) {
         ) : null}
         <Link
           href="/contact"
-          className="btn-sheen inline-flex h-10 items-center gap-1.5 rounded-full bg-site-accent px-5 text-[13px] font-semibold text-site-accent-ink shadow-[0_14px_30px_-16px_var(--site-glow-strong)] transition-all duration-150 active:scale-[0.96]"
+          className="btn-sheen bg-gradient-accent inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-[13px] font-semibold text-site-accent-ink shadow-[0_14px_30px_-16px_var(--site-glow-strong)] transition-all duration-150 active:scale-[0.96]"
         >
           Let’s talk <ArrowUpRight className="size-4" />
         </Link>

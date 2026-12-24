@@ -64,7 +64,7 @@ export default async function CertificatesPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={`/api/media/${cert.media.id}`} alt={`${cert.title} certificate`} className="aspect-[4/3] w-full border-b border-site-line bg-site-panel2 object-cover" />
                     ) : (
-                      <div className="relative flex aspect-[16/7] items-center justify-center overflow-hidden border-b border-site-line bg-[#070d09]">
+                      <div className="relative flex aspect-[16/7] items-center justify-center overflow-hidden border-b border-site-line bg-[#060f0c]">
                         <div className="site-grid absolute inset-0 opacity-60" aria-hidden="true" />
                         <Award className="relative size-10 text-site-accent" />
                       </div>

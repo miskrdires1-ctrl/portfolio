@@ -15,8 +15,8 @@ export default async function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '64px 72px',
-          background: 'linear-gradient(160deg, #07100a 0%, #050806 55%, #0a1407 100%)',
-          color: '#f3f7ef',
+          background: 'linear-gradient(160deg, #050a08 0%, #040807 55%, #07110e 100%)',
+          color: '#f1f7f4',
           position: 'relative',
           fontFamily: 'sans-serif',
         }}
@@ -29,7 +29,7 @@ export default async function OpengraphImage() {
             width: 520,
             height: 520,
             borderRadius: 9999,
-            background: 'radial-gradient(circle, rgba(180,240,60,0.38) 0%, rgba(180,240,60,0) 70%)',
+            background: 'radial-gradient(circle, rgba(61,220,151,0.38) 0%, rgba(61,220,151,0) 70%)',
           }}
         />
         <div
@@ -40,7 +40,7 @@ export default async function OpengraphImage() {
             width: 460,
             height: 460,
             borderRadius: 9999,
-            background: 'radial-gradient(circle, rgba(132,204,22,0.22) 0%, rgba(132,204,22,0) 70%)',
+            background: 'radial-gradient(circle, rgba(45,212,191,0.22) 0%, rgba(45,212,191,0) 70%)',
           }}
         />
 
@@ -50,20 +50,20 @@ export default async function OpengraphImage() {
               width: 64,
               height: 64,
               borderRadius: 16,
-              background: 'linear-gradient(135deg, #b4f03c, #84cc16)',
+              background: 'linear-gradient(135deg, #86f3bd, #1fbf7a)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: 28,
               fontWeight: 800,
-              color: '#0a1407',
+              color: '#07110e',
             }}
           >
             MD
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: 26, fontWeight: 700, letterSpacing: -0.3 }}>Miskr Dires</span>
-            <span style={{ fontSize: 15, letterSpacing: 3, color: '#b4f03c', textTransform: 'uppercase' }}>Full-Stack Software Developer</span>
+            <span style={{ fontSize: 15, letterSpacing: 3, color: '#3ddc97', textTransform: 'uppercase' }}>Full-Stack Software Developer</span>
           </div>
           <div
             style={{
@@ -71,32 +71,33 @@ export default async function OpengraphImage() {
               display: 'flex',
               alignItems: 'center',
               gap: 10,
-              border: '1px solid rgba(180,240,60,0.35)',
-              background: 'rgba(180,240,60,0.1)',
+              border: '1px solid rgba(61,220,151,0.35)',
+              background: 'rgba(61,220,151,0.1)',
               borderRadius: 999,
               padding: '10px 20px',
               fontSize: 18,
-              color: '#d9f3a8',
+              color: '#b9f3d9',
             }}
           >
-            <div style={{ width: 10, height: 10, borderRadius: 999, background: '#b4f03c' }} />
+            <div style={{ width: 10, height: 10, borderRadius: 999, background: '#3ddc97' }} />
             Available for new opportunities
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 980 }}>
-          <span style={{ fontSize: 20, letterSpacing: 5, color: '#b4f03c', textTransform: 'uppercase' }}>Code · Build · Innovate</span>
-          <span style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2 }}>
-            Turning ideas into <span style={{ color: '#b4f03c' }}>powerful solutions</span>
-          </span>
-          <span style={{ fontSize: 24, color: 'rgba(243,247,239,0.72)' }}>
+          <span style={{ fontSize: 20, letterSpacing: 5, color: '#3ddc97', textTransform: 'uppercase' }}>Code · Build · Innovate</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 18, fontSize: 56, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2 }}>
+            <span>Turning ideas into</span>
+            <span style={{ color: '#3ddc97' }}>powerful solutions</span>
+          </div>
+          <span style={{ fontSize: 24, color: 'rgba(241,247,244,0.74)' }}>
             Web applications · Android APKs · APIs and cloud systems
           </span>
         </div>
 
-        <div style={{ display: 'flex', gap: 14, fontSize: 20, color: '#d9f3a8' }}>
+        <div style={{ display: 'flex', gap: 14, fontSize: 20, color: '#b9f3d9' }}>
           {['Next.js', 'TypeScript', 'NestJS', 'Prisma', 'PostgreSQL', 'Kotlin', 'Tailwind CSS'].map((t) => (
-            <div key={t} style={{ border: '1px solid rgba(180,240,60,0.25)', background: 'rgba(180,240,60,0.07)', borderRadius: 12, padding: '8px 18px' }}>
+            <div key={t} style={{ border: '1px solid rgba(61,220,151,0.25)', background: 'rgba(61,220,151,0.07)', borderRadius: 12, padding: '8px 18px' }}>
               {t}
             </div>
           ))}

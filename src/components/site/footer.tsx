@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { ArrowUpRight, Lock, Mail, MapPin, Phone, Rocket } from 'lucide-react';
+import { ArrowUp, Mail } from 'lucide-react';
 import { GithubIcon } from '@/components/site/github-icon';
-import { CopyEmailButton } from '@/components/site/copy-email-button';
 import type { SiteSettings } from '@/lib/settings';
 
 function LinkedInIcon({ className }: { className?: string }) {
@@ -36,6 +35,12 @@ function YouTubeIcon({ className }: { className?: string }) {
   );
 }
 
+const FOOTER_LINKS = [
+  { href: '/privacy', label: 'Privacy Policy' },
+  { href: '/terms', label: 'Terms of Service' },
+  { href: '/sitemap.xml', label: 'Sitemap' },
+];
+
 export function Footer({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
   const socials: { href: string; label: string; icon: React.ReactNode }[] = [];
@@ -43,104 +48,58 @@ export function Footer({ settings }: { settings: SiteSettings }) {
     socials.push({
       href: `https://github.com/${settings.github_username}`,
       label: 'GitHub',
-      icon: <GithubIcon className="size-[18px]" />,
+      icon: <GithubIcon className="size-[17px]" />,
     });
   }
   if (settings.contact_email) {
-    socials.push({ href: `mailto:${settings.contact_email}`, label: 'Email', icon: <Mail className="size-[18px]" /> });
+    socials.push({ href: `mailto:${settings.contact_email}`, label: 'Email', icon: <Mail className="size-[17px]" /> });
   }
-  if (settings.linkedin_url) socials.push({ href: settings.linkedin_url, label: 'LinkedIn', icon: <LinkedInIcon className="size-[18px]" /> });
-  if (settings.telegram_url) socials.push({ href: settings.telegram_url, label: 'Telegram', icon: <TelegramIcon className="size-[18px]" /> });
-  if (settings.twitter_url) socials.push({ href: settings.twitter_url, label: 'X', icon: <XIcon className="size-[17px]" /> });
-  if (settings.youtube_url) socials.push({ href: settings.youtube_url, label: 'YouTube', icon: <YouTubeIcon className="size-[18px]" /> });
-
-  const contactRows = [
-    settings.contact_email ? { icon: <Mail className="size-4" />, label: settings.contact_email, href: `mailto:${settings.contact_email}` } : null,
-    settings.phone ? { icon: <Phone className="size-4" />, label: settings.phone, href: `tel:${settings.phone.replace(/[^+\d]/g, '')}` } : null,
-    settings.location ? { icon: <MapPin className="size-4" />, label: settings.location, href: null } : null,
-  ].filter(Boolean) as { icon: React.ReactNode; label: string; href: string | null }[];
+  if (settings.linkedin_url) socials.push({ href: settings.linkedin_url, label: 'LinkedIn', icon: <LinkedInIcon className="size-[16px]" /> });
+  if (settings.telegram_url) socials.push({ href: settings.telegram_url, label: 'Telegram', icon: <TelegramIcon className="size-[17px]" /> });
+  if (settings.twitter_url) socials.push({ href: settings.twitter_url, label: 'X', icon: <XIcon className="size-[15px]" /> });
+  if (settings.youtube_url) socials.push({ href: settings.youtube_url, label: 'YouTube', icon: <YouTubeIcon className="size-[17px]" /> });
 
   return (
-    <footer className="relative mt-24 overflow-hidden border-t border-site-line bg-site-soft text-site-ink">
-      <div className="site-glow pointer-events-none absolute inset-x-0 -top-40 mx-auto h-96 max-w-3xl rounded-full opacity-70 blur-2xl" aria-hidden="true" />
-      <div className="relative mx-auto max-w-[1240px] px-4 pb-8 pt-16 sm:px-6 sm:pt-20">
-        <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-          <span className="grid size-12 place-items-center rounded-2xl border border-site-accent/30 bg-site-accent-soft text-site-accent">
-            <Rocket className="size-5" />
-          </span>
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-site-accent">Have a project in mind?</p>
-          <h2 className="site-heading mt-3 text-[34px] leading-[1.1] sm:text-[44px]">
-            Let&apos;s Work <span className="italic text-site-accent">Together</span>
-          </h2>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-site-ink2">
-            {settings.contact_intro}
-          </p>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/contact"
-              className="btn-sheen inline-flex h-12 items-center gap-2 rounded-full bg-site-accent px-7 text-[15px] font-semibold text-site-accent-ink shadow-[0_16px_36px_-18px_var(--site-glow-strong)] transition-all hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97]"
-            >
-              Contact Me <ArrowUpRight className="size-4" />
+    <footer className="relative border-t border-site-line bg-site-bg/80 text-site-ink">
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-5 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-3">
+          <span className="text-gradient-accent text-[20px] font-bold leading-none tracking-[-0.04em]">MD</span>
+          <span className="text-sm font-semibold text-site-ink">{settings.display_name}</span>
+          <span className="hidden text-xs text-site-muted sm:inline">© {year} All rights reserved.</span>
+        </div>
+
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-site-ink2">
+          {FOOTER_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="transition-colors hover:text-site-accent">
+              {l.label}
             </Link>
-            {settings.contact_email ? (
-              <>
-                <CopyEmailButton email={settings.contact_email} variant="panel" className="h-12 px-5 text-[14px]" />
-                <a
-                  href={`mailto:${settings.contact_email}`}
-                  className="inline-flex h-12 items-center gap-2 rounded-full border border-site-line bg-site-panel px-6 text-[15px] font-semibold text-site-ink transition-all hover:-translate-y-0.5 hover:border-site-accent/60 active:scale-[0.97]"
-                >
-                  <Mail className="size-4 text-site-accent" /> {settings.contact_email}
-                </a>
-              </>
-            ) : null}
-          </div>
-        </div>
+          ))}
+        </nav>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-6 border-t border-site-line pt-8 lg:flex-row">
-          <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm text-site-ink2">
-            {contactRows.map((row) => (
-              <li key={row.label} className="inline-flex items-center gap-2">
-                <span className="text-site-accent">{row.icon}</span>
-                {row.href ? (
-                  <a href={row.href} className="transition-colors hover:text-site-ink">
-                    {row.label}
-                  </a>
-                ) : (
-                  <span>{row.label}</span>
-                )}
-              </li>
-            ))}
-          </ul>
-          <div className="flex items-center gap-2.5">
-            {socials.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
-                aria-label={s.label}
-                title={s.label}
-                className="grid size-10 place-items-center rounded-full border border-site-line bg-site-panel text-site-ink2 transition-all hover:-translate-y-0.5 hover:border-site-accent hover:text-site-accent"
-              >
-                {s.icon}
-              </a>
-            ))}
-          </div>
+        <div className="flex items-center gap-2">
+          {socials.map((s) => (
+            <a
+              key={s.label}
+              href={s.href}
+              {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+              aria-label={s.label}
+              title={s.label}
+              className="grid size-9 place-items-center rounded-full border border-site-line bg-site-panel text-site-ink2 transition-all hover:-translate-y-0.5 hover:border-site-accent hover:text-site-accent"
+            >
+              {s.icon}
+            </a>
+          ))}
+          <a
+            href="#top"
+            aria-label="Back to top"
+            title="Back to top"
+            className="ml-1 grid size-9 place-items-center rounded-full border border-site-accent/40 bg-site-accent-soft text-site-accent transition-all hover:-translate-y-0.5 hover:bg-site-accent hover:text-site-accent-ink"
+          >
+            <ArrowUp className="size-4" />
+          </a>
         </div>
       </div>
-
-      <div className="relative border-t border-site-line">
-        <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-site-muted sm:flex-row sm:px-6">
-          <p>
-            © {year} {settings.display_name}. All rights reserved.
-          </p>
-          <p className="inline-flex items-center gap-2 font-medium tracking-[0.08em] text-site-ink2">
-            Innovate <span className="size-1 rounded-full bg-site-accent" /> Build <span className="size-1 rounded-full bg-site-accent" /> Inspire
-          </p>
-          <Link href="/admin" className="inline-flex items-center gap-1.5 text-site-muted transition-colors hover:text-site-ink">
-            <Lock className="size-3" /> Admin
-          </Link>
-        </div>
-      </div>
+      <p className="px-4 pb-5 text-center text-xs text-site-muted sm:hidden">© {year} {settings.display_name}. All rights reserved.</p>
     </footer>
   );
 }

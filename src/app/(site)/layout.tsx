@@ -6,7 +6,7 @@ import { cvHref, getSettings } from '@/lib/settings';
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
   return (
-    <div className="site-root flex min-h-screen flex-col overflow-x-clip">
+    <div id="top" className="site-root flex min-h-screen flex-col overflow-x-clip">
       <noscript>
         <style>{`.reveal,.reveal-group>.reveal-item{opacity:1!important;transform:none!important}`}</style>
       </noscript>

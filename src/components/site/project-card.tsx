@@ -67,7 +67,7 @@ export function ProjectCard({ project, className }: { project: ProjectCardData; 
           />
         )}
         {project.featured ? (
-          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-site-accent/30 bg-[#050806]/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-site-accent backdrop-blur">
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-site-accent/30 bg-[#040807]/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-site-accent backdrop-blur">
             <Sparkles className="size-3" /> Featured
           </span>
         ) : null}
