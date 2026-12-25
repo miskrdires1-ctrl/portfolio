@@ -14,3 +14,4 @@ next-env.d.ts
 
 .seed-data/
 .tmp-test/
+.neon

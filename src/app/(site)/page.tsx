@@ -1,15 +1,16 @@
 import Link from 'next/link';
+import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
+import type { ApkRow } from '@/components/site/apk-library';
 import {
-  ArrowRight,
-  Award,
-  Mail,
-  MapPin,
-  Phone,
-  Smartphone,
-} from 'lucide-react';
+  CredentialsAndroid,
+  type ApkCard,
+  type CertCategory,
+  type CertTile,
+} from '@/components/site/credentials-android';
 import { FeaturedWorks, type FeaturedWork } from '@/components/site/featured-works';
 import { Hero } from '@/components/site/hero';
 import { Reveal } from '@/components/site/reveal';
+import { TechExperience, type ExperienceRow, type TechItem } from '@/components/site/tech-experience';
 import { buttonClass } from '@/components/ui/button';
 import {
   getCertificates,
@@ -24,15 +25,16 @@ import { siteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
-const TECH_STACK = [
-  { name: 'Next.js', src: '/tech/nextjs.svg' },
-  { name: 'React', src: '/tech/react.svg' },
-  { name: 'TypeScript', src: '/tech/ts.svg' },
-  { name: 'Node.js', src: '/tech/node.svg' },
-  { name: 'NestJS', src: '/tech/nest.svg' },
-  { name: 'PostgreSQL', src: '/tech/postgres.svg' },
-  { name: 'Tailwind CSS', src: '/tech/tailwind.svg' },
-  { name: 'Prisma', src: '/tech/prisma.svg' },
+const TECH_STACK: TechItem[] = [
+  { name: 'Next.js', src: '/tech/nextjs.svg', blurb: 'App Router, server components & dynamic routes' },
+  { name: 'React', src: '/tech/react.svg', blurb: 'Component-driven interfaces with modern hooks' },
+  { name: 'TypeScript', src: '/tech/ts.svg', blurb: 'End-to-end type safety across web and API' },
+  { name: 'Node.js', src: '/tech/node.svg', blurb: 'Event-driven services and build tooling' },
+  { name: 'NestJS', src: '/tech/nest.svg', blurb: 'Modular REST APIs with guards and validation' },
+  { name: 'PostgreSQL', src: '/tech/postgres.svg', blurb: 'Relational schema design & row-level security' },
+  { name: 'Tailwind CSS', src: '/tech/tailwind.svg', blurb: 'Utility-first design systems, responsive UI' },
+  { name: 'Prisma', src: '/tech/prisma.svg', blurb: 'Typed ORM, migrations & schema modelling' },
+  { name: 'Docker', src: '/tech/docker.svg', blurb: 'Compose-based local stacks & deployments' },
 ];
 
 function isReachableLive(url: string | null | undefined): url is string {
@@ -56,6 +58,58 @@ const INDUSTRY: Record<string, string> = {
   nexora: 'Enterprise SaaS',
   docintel: 'Document AI',
 };
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatMonth(value: string) {
+  const [year, month] = value.split('-').map(Number);
+  return month >= 1 && month <= 12 ? `${MONTHS[month - 1]} ${year}` : value;
+}
+
+function formatPeriod(start: string, end: string | null) {
+  return `${formatMonth(start)} — ${end ? formatMonth(end) : 'Present'}`;
+}
+
+function certCategory(cert: { title: string; issuer: string }): CertCategory {
+  const title = cert.title.toLowerCase();
+  const issuer = cert.issuer.toLowerCase();
+  if (title.includes('google cloud') || issuer.includes('google cloud')) return 'cloud';
+  if (title.includes('android') || title.includes('app development')) return 'mobile';
+  if (title.includes('artificial intelligence') || title.includes('data analysis')) return 'ai';
+  if (title.includes('achievement')) return 'awards';
+  return 'development';
+}
+
+function shortIssuer(issuer: string) {
+  const parts = issuer.split('·').map((p) => p.trim()).filter(Boolean);
+  return parts[parts.length - 1] || issuer;
+}
+
+function apkFamily(appName: string | null | undefined) {
+  const base = (appName || '').toLowerCase().split(' — ')[0].trim();
+  if (base.includes('soa')) return 'soa';
+  if (base.startsWith('yms')) return 'yms';
+  if (base.startsWith('warka')) return 'warka';
+  return base.split(' ')[0] || base;
+}
+
+function formatSize(bytes: number | null | undefined) {
+  if (!bytes) return null;
+  const mb = bytes / 1048576;
+  return `${mb >= 100 ? Math.round(mb) : mb.toFixed(1)} MB`;
+}
+
+function toApkCard(a: ApkRow): ApkCard {
+  const appName = a.appName || a.name.replace(/\.apk$/i, '');
+  return {
+    id: a.id,
+    appName,
+    shortName: appName.split(' — ')[0].trim() || appName,
+    version: a.versionName ? a.versionName.replace(/^v/i, '') : null,
+    sizeLabel: formatSize(a.size),
+    downloadUrl: a.downloadUrl,
+  };
+}
 
 export default async function HomePage() {
   const [projects, apkRows, categories, settings, experience, certificates, stats] = await Promise.all([
@@ -84,16 +138,44 @@ export default async function HomePage() {
     }));
   const githubUrl = `https://github.com/${settings.github_username || 'miskrdires1-ctrl'}?tab=repositories`;
 
+  const experienceRows: ExperienceRow[] = experience.slice(0, 3).map((e) => ({
+    id: e.id,
+    role: e.role,
+    organization: e.organization,
+    location: e.location,
+    period: formatPeriod(e.startDate, e.endDate),
+    current: !e.endDate,
+    summary: e.summary,
+  }));
+
+  const certTiles: CertTile[] = certificates.map((c) => ({
+    id: c.id,
+    title: c.title,
+    issuer: c.issuer,
+    issuerShort: shortIssuer(c.issuer),
+    year: c.issuedAt ? c.issuedAt.getUTCFullYear() : null,
+    credentialUrl: c.credentialUrl ?? null,
+    imageUrl: c.media?.id ? `/api/media/${c.media.id}` : null,
+    category: certCategory(c),
+  }));
+
   const sortedApks = [...apkRows].sort((a, b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
     if (a.featured !== b.featured) return a.featured ? -1 : 1;
     return new Date(b.builtAt ?? b.publishedAt ?? 0).getTime() - new Date(a.builtAt ?? a.publishedAt ?? 0).getTime();
   });
-  const heroApk = sortedApks.find((a) => /schoollink/i.test(a.appName ?? '')) ?? sortedApks[0];
-  const heroApkCategory = projects.find((p) => p.slug === heroApk?.projectSlug)?.category ?? 'Android app';
-  const timeline = experience.slice(0, 3);
-
-  const aboutText = `I'm ${settings.display_name}, a full-stack developer based in ${settings.location || 'Addis Ababa'}. I build school platforms, hospitality systems, document tools and Android apps — from database schema and API design to the interface and the APK in people's hands.`;
+  const topApks = sortedApks.slice(0, 2);
+  const seenFamilies = new Set(topApks.map((a) => apkFamily(a.appName ?? a.name)));
+  const moreApks: ApkRow[] = [];
+  for (const a of sortedApks.slice(2)) {
+    if (!a.builtAt) continue;
+    const family = apkFamily(a.appName ?? a.name);
+    if (seenFamilies.has(family)) continue;
+    seenFamilies.add(family);
+    moreApks.push(a);
+    if (moreApks.length === 2) break;
+  }
+  const apkCards: ApkCard[] = [...topApks, ...moreApks].map(toApkCard);
 
   const jsonLd = [
     {
@@ -135,197 +217,31 @@ export default async function HomePage() {
       {/* ------------------------------------------------------- Featured works */}
       <FeaturedWorks works={works} githubUrl={githubUrl} repoCount={stats.repos} />
 
-      {/* ----------------------------------------------------------- Tech stack */}
-      <section className="mx-auto max-w-[1240px] px-4 pt-16 sm:px-6">
-        <Reveal>
-          <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-            <div className="lg:col-span-3">
-              <p className="text-[13px] font-semibold text-site-accent">Tech Stack</p>
-              <h2 className="site-heading mt-2 text-[30px] leading-[1.1] text-site-ink sm:text-[34px]">
-                Technologies
-                <br />I Work With
-              </h2>
-              <p className="mt-3.5 max-w-xs text-sm leading-relaxed text-site-ink2">Modern tools and technologies for building scalable solutions.</p>
-            </div>
-            <div className="grid grid-cols-4 gap-3 sm:grid-cols-8 lg:col-span-9">
-              {TECH_STACK.map((t) => (
-                <div
-                  key={t.name}
-                  className="flex flex-col items-center gap-2.5 rounded-2xl border border-site-line bg-site-panel px-2 py-5 text-center transition-all duration-200 hover:-translate-y-1 hover:border-site-accent/40 hover:shadow-site"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={t.src} alt="" width={38} height={38} className="size-[38px]" loading="lazy" decoding="async" />
-                  <span className="text-[11.5px] font-medium text-site-ink2">{t.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Reveal>
-      </section>
+      {/* ----------------------------------------- Tech stack + experience timeline */}
+      <TechExperience tech={TECH_STACK} experience={experienceRows} />
 
-      {/* ---------------------------------------------- About + Experience cards */}
-      <section className="mx-auto max-w-[1240px] px-4 pt-12 sm:px-6">
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Reveal className="min-w-0">
-            <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-site-line bg-site-panel sm:flex-row">
-              <div className="relative h-48 shrink-0 sm:h-auto sm:w-[210px]">
-                <picture>
-                  <source type="image/webp" srcSet="/images/about-building.webp" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/about-building.jpg"
-                    alt="Modern glass office building at night with emerald light reflections"
-                    className="absolute inset-0 h-full w-full object-cover"
-                    width={720}
-                    height={720}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-              </div>
-              <div className="flex flex-1 flex-col p-6 sm:p-7">
-                <p className="text-[13px] font-semibold text-site-accent">About Me</p>
-                <h2 className="site-heading mt-2 text-[23px] leading-[1.15] text-site-ink sm:text-[26px]">Passionate Developer Focused on Impact</h2>
-                <p className="mt-3 text-sm leading-relaxed text-site-ink2">{aboutText}</p>
-                <div className="mt-auto pt-5">
-                  <Link href="/about" className={buttonClass('panel', 'sm')}>
-                    Learn More <ArrowRight className="size-4" />
-                  </Link>
-                </div>
-              </div>
-            </article>
-          </Reveal>
-
-          <Reveal delay={0.05} className="min-w-0">
-            <article className="flex h-full flex-col rounded-2xl border border-site-line bg-site-panel p-6 sm:p-7">
-              <p className="text-[13px] font-semibold text-site-accent">Experience</p>
-              <h2 className="site-heading mt-2 text-[23px] leading-[1.15] text-site-ink sm:text-[26px]">My professional journey</h2>
-              {timeline.length > 0 ? (
-                <ol className="mt-6 space-y-5 border-l border-site-line pl-6">
-                  {timeline.map((item) => (
-                    <li key={item.id} className="relative">
-                      <span
-                        className="absolute -left-[29px] top-1 size-2.5 rounded-full bg-site-accent shadow-[0_0_0_4px_var(--site-accent-soft)]"
-                        aria-hidden="true"
-                      />
-                      <p className="text-[14px] font-semibold leading-snug text-site-ink">{item.role}</p>
-                      <p className="mt-0.5 text-xs text-site-muted">
-                        {item.organization}
-                        {item.location ? ` · ${item.location}` : ''}
-                      </p>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p className="mt-5 text-sm text-site-muted">Experience entries are added from the admin dashboard.</p>
-              )}
-              <div className="mt-auto pt-5">
-                <Link href="/experience" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-accent transition-colors hover:text-site-ink">
-                  View Experience <ArrowRight className="size-4" />
-                </Link>
-              </div>
-            </article>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* ------------------------------------------ Certificates + Android Apps */}
-      <section className="mx-auto max-w-[1240px] px-4 pt-5 sm:px-6">
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Reveal className="min-w-0">
-            <article className="flex h-full flex-col rounded-2xl border border-site-line bg-site-panel p-6 sm:p-7">
-              <p className="text-[13px] font-semibold text-site-accent">Certificates</p>
-              <h2 className="site-heading mt-2 text-[23px] leading-[1.15] text-site-ink sm:text-[26px]">Verified Credentials</h2>
-              {certificates.length > 0 ? (
-                <div className="mt-5 grid grid-cols-3 gap-3">
-                  {certificates.slice(0, 3).map((cert) => (
-                    <div key={cert.id} className="flex flex-col rounded-xl border border-site-line bg-site-panel2/60 p-3">
-                      {cert.mediaId ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={`/api/media/${cert.mediaId}`}
-                          alt={`${cert.title} certificate`}
-                          className="aspect-[4/3] w-full rounded-lg border border-site-line bg-white object-contain"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      ) : (
-                        <div className="grid aspect-[4/3] w-full place-items-center rounded-lg border border-site-line2 bg-site-bg-soft text-site-accent">
-                          <Award className="size-6" />
-                        </div>
-                      )}
-                      <p className="mt-2 line-clamp-2 text-[12px] font-semibold leading-snug text-site-ink">{cert.title}</p>
-                      <p className="mt-0.5 line-clamp-1 text-[11px] text-site-muted">{cert.issuer}</p>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="mt-5 flex flex-1 flex-col items-start gap-3 rounded-xl border border-dashed border-site-line bg-site-panel2/40 p-5">
-                  <span className="grid size-10 place-items-center rounded-xl bg-site-accent-soft text-site-accent">
-                    <Award className="size-5" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-site-ink">Verified credentials only</p>
-                    <p className="mt-1 text-[13px] leading-relaxed text-site-muted">
-                      No certificates are published yet — nothing is listed until it can be verified.
-                    </p>
-                  </div>
-                </div>
-              )}
-              <div className="mt-auto pt-5">
-                <Link href="/certificates" className={buttonClass('panel', 'sm')}>
-                  View All Certificates <ArrowRight className="size-4" />
-                </Link>
-              </div>
-            </article>
-          </Reveal>
-
-          <Reveal delay={0.05} className="min-w-0">
-            <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-site-line bg-site-panel p-6 sm:p-7">
-              <div className="relative z-10 max-w-[68%]">
-                <p className="text-[13px] font-semibold text-site-accent">Android Apps</p>
-                <h2 className="site-heading mt-2 text-[23px] leading-[1.15] text-site-ink sm:text-[26px]">Powerful Mobile Applications</h2>
-                <p className="mt-3 text-sm leading-relaxed text-site-ink2">
-                  Explore my Android apps designed for education and productivity.
-                </p>
-                <div className="mt-6">
-                  <Link href="/android" className={buttonClass('panel', 'sm')}>
-                    View All APKs <ArrowRight className="size-4" />
-                  </Link>
-                </div>
-              </div>
-
-              <div className="pointer-events-none absolute -bottom-12 -right-3 hidden w-[160px] rotate-[16deg] sm:block" aria-hidden="true">
-                <div className="rounded-[28px] border-[5px] border-[#1b2b25] bg-[#08120f] p-2 shadow-site">
-                  <div className="rounded-[19px] bg-[radial-gradient(95%_70%_at_50%_0%,rgba(61,220,151,0.34),rgba(8,18,15,0)_72%)] px-3 pb-6 pt-7 text-center">
-                    <span className="bg-gradient-accent mx-auto grid size-12 place-items-center rounded-2xl text-site-accent-ink">
-                      <Smartphone className="size-5" />
-                    </span>
-                    <p className="mt-3 text-[13px] font-bold text-white">{heroApk?.appName || 'SchoolLink'}</p>
-                    <p className="mt-0.5 text-[9.5px] leading-tight text-white/55">
-                      {heroApk?.versionName ? `v${heroApk.versionName}` : 'Android app'} · {heroApkCategory}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </article>
-          </Reveal>
-        </div>
-      </section>
+      {/* -------------------------------------------- Certificates + Android APKs */}
+      <CredentialsAndroid certificates={certTiles} apks={apkCards} totalApks={apkRows.length} />
 
       {/* ---------------------------------------------------------- Contact band */}
-      <section className="mx-auto max-w-[1240px] px-4 pt-16 sm:px-6">
+      <section className="mx-auto max-w-[1240px] px-4 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-14">
         <Reveal>
-          <div className="grid items-center gap-8 rounded-2xl border border-site-line bg-site-panel p-6 sm:p-8 lg:grid-cols-[1fr_auto_auto] lg:gap-10">
-            <div>
-              <p className="text-[13px] font-semibold text-site-accent">Let&apos;s Work Together</p>
-              <h2 className="site-heading mt-2 text-[30px] leading-tight text-site-ink sm:text-[38px]">Have a project in mind?</h2>
-              <p className="mt-2.5 max-w-md text-sm leading-relaxed text-site-ink2">I&apos;m always open to collaborating on exciting ideas.</p>
+          <div className="relative grid items-center gap-8 overflow-hidden rounded-[22px] border border-white/[0.08] bg-[linear-gradient(180deg,rgba(15,28,24,0.82)_0%,rgba(7,14,12,0.94)_100%)] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] sm:p-8 lg:grid-cols-[1fr_auto_auto] lg:gap-10">
+            <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(61,220,151,0.16),transparent_70%)] blur-2xl" aria-hidden="true" />
+            <div className="relative">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.2em] text-[#9fb3ab]">Let&apos;s Work Together</p>
+              <h2 className="hero-serif mt-3 text-[30px] font-semibold leading-[1.1] tracking-[-0.012em] text-site-ink sm:text-[38px]">
+                Have a project in mind? <span className="fw-title-accent">Let&apos;s build together.</span>
+              </h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-[#93a59e]">
+                I&apos;m always open to collaborating on high-impact initiatives, enterprise applications, and innovative
+                digital solutions.
+              </p>
             </div>
-            <Link href="/contact" className={buttonClass('accent', 'lg', 'shrink-0')}>
+            <Link href="/contact" className={buttonClass('accent', 'lg', 'relative shrink-0')}>
               Contact Me <ArrowRight className="size-4" />
             </Link>
-            <ul className="space-y-3 border-t border-site-line pt-6 text-sm text-site-ink2 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <ul className="relative space-y-3 border-t border-white/[0.08] pt-6 text-sm text-[#b9cbc4] lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
               {settings.contact_email ? (
                 <li>
                   <a href={`mailto:${settings.contact_email}`} className="inline-flex items-center gap-3 transition-colors hover:text-site-ink">

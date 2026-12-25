@@ -488,6 +488,179 @@ body {
   }
 }
 
+/* ---------------------------------------------------------------------------
+   Tech & Experience — matching "Core Technologies & Professional Experience"
+   --------------------------------------------------------------------------- */
+.tx-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(61, 220, 151, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(61, 220, 151, 0.055) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(90% 85% at 50% 18%, #000 8%, transparent 82%);
+  mask-image: radial-gradient(90% 85% at 50% 18%, #000 8%, transparent 82%);
+}
+
+.tx-glow {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  top: -14%;
+  width: 74%;
+  height: 62%;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(46% 48% at 50% 42%, rgba(61, 220, 151, 0.15) 0%, transparent 72%),
+    radial-gradient(30% 34% at 26% 58%, rgba(45, 212, 191, 0.09) 0%, transparent 74%);
+  filter: blur(14px);
+}
+
+.tx-card {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.tx-grid.is-in .tx-card {
+  animation: tx-card-in 0.66s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes tx-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tx-item {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.tx-timeline.is-in .tx-item {
+  animation: tx-item-in 0.66s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 95ms + 70ms);
+}
+@keyframes tx-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tx-node {
+  position: absolute;
+  left: -34.5px;
+  top: 5px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--site-accent);
+  box-shadow: 0 0 0 4px rgba(61, 220, 151, 0.14), 0 0 14px rgba(61, 220, 151, 0.55);
+}
+.tx-node.is-current::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1px solid rgba(61, 220, 151, 0.55);
+  animation: tx-ping 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes tx-ping {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  80%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Credentials & Android — matching "Verified Certificates" / "APK Downloads"
+   --------------------------------------------------------------------------- */
+.cr-glow-a {
+  position: absolute;
+  pointer-events: none;
+  right: -18%;
+  top: -32%;
+  width: 62%;
+  height: 72%;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(61, 220, 151, 0.14) 0%, transparent 72%);
+  filter: blur(14px);
+}
+
+.cr-glow-b {
+  position: absolute;
+  pointer-events: none;
+  right: -12%;
+  top: -4%;
+  width: 72%;
+  height: 84%;
+  background:
+    radial-gradient(48% 48% at 62% 44%, rgba(61, 220, 151, 0.17) 0%, transparent 72%),
+    radial-gradient(38% 40% at 34% 68%, rgba(45, 212, 191, 0.1) 0%, transparent 74%);
+  filter: blur(14px);
+}
+
+.cr-shot-fade {
+  background: linear-gradient(to top, rgba(6, 12, 10, 0.72) 0%, rgba(6, 12, 10, 0.22) 48%, transparent 100%);
+}
+
+.cr-tile,
+.apk-card,
+.apk-row {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.cr-stage.is-in .cr-tile {
+  animation: cr-tile-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 65ms);
+}
+.apk-stage.is-in .apk-card,
+.apk-stage.is-in .apk-row {
+  animation: cr-tile-in 0.66s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 85ms + 50ms);
+}
+@keyframes cr-tile-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.apk-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(58% 72% at 84% 28%, rgba(61, 220, 151, 0.17) 0%, transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-card,
+  .tx-item,
+  .cr-tile,
+  .apk-card,
+  .apk-row {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  .tx-node.is-current::after {
+    display: none;
+  }
+}
+
 .font-display {
   font-family: var(--font-display);
 }
