@@ -3,6 +3,7 @@ import { ArrowUpRight, Clock, Mail, MapPin, MessageSquareText, Phone } from 'luc
 import { PageHero } from '@/components/site/section';
 import { ContactForm } from '@/components/site/contact-form';
 import { GithubIcon } from '@/components/site/github-icon';
+import { LinkedInIcon } from '@/components/site/linkedin-icon';
 import { getSettings } from '@/lib/settings';
 import { prisma } from '@/lib/prisma';
 
@@ -72,6 +73,16 @@ export default async function ContactPage() {
                     <ArrowUpRight className="size-4 text-site-muted group-hover:text-site-accent" />
                   </a>
                 </li>
+                {settings.linkedin_url ? (
+                  <li>
+                    <a href={settings.linkedin_url} target="_blank" rel="noreferrer" className="group flex items-center justify-between gap-3 rounded-xl border border-site-line2 bg-site-panel2 px-3.5 py-3 transition-colors hover:border-site-accent/50">
+                      <span className="inline-flex items-center gap-2.5 font-medium text-site-ink2">
+                        <LinkedInIcon className="size-4 text-site-accent" /> {settings.linkedin_url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')}
+                      </span>
+                      <ArrowUpRight className="size-4 text-site-muted group-hover:text-site-accent" />
+                    </a>
+                  </li>
+                ) : null}
                 {settings.contact_email ? (
                   <li>
                     <a href={`mailto:${settings.contact_email}`} className="group flex items-center justify-between gap-3 rounded-xl border border-site-line2 bg-site-panel2 px-3.5 py-3 transition-colors hover:border-site-accent/50">

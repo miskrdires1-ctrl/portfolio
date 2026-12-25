@@ -45,9 +45,14 @@ export function Navbar({
     <header className="sticky top-0 z-50 border-b border-site-line/70 bg-site-bg/75 backdrop-blur-xl">
       <div className="mx-auto flex h-[70px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-3" aria-label={`${displayName} — home`}>
-          <span className="text-gradient-accent text-[24px] font-bold leading-none tracking-[-0.04em] transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
-            MD
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.svg"
+            alt=""
+            width={30}
+            height={29}
+            className="h-[30px] w-auto shrink-0 drop-shadow-[0_4px_14px_rgba(61,220,151,0.35)] transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
+          />
           <span className="flex flex-col leading-none">
             <span className="text-[15px] font-semibold tracking-[-0.01em] text-site-ink">{displayName}</span>
             <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-site-muted">{roleTitle}</span>

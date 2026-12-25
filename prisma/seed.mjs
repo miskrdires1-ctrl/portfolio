@@ -2,10 +2,10 @@
 // Idempotent seed for the portfolio database.
 // - Admin user + site settings (created only when missing; existing password/settings are never overwritten)
 // - Public GitHub snapshot (prisma/seed-data/*.json) for repos, releases and APK assets
-// - Curated case studies, experience entries and skills (curated content refreshed on each run)
+// - Curated case studies, experience entries, skills and certificates (curated content refreshed on each run)
 // Usage: npm run db:seed  (reads DATABASE_URL from the environment or .env.local)
 import { PrismaClient } from '@prisma/client';
-import { randomBytes, scrypt as scryptCb } from 'node:crypto';
+import { createHash, randomBytes, scrypt as scryptCb } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -616,7 +616,7 @@ const SETTINGS = {
   github_username: 'miskrdires1-ctrl',
   location: 'Addis Ababa, Ethiopia',
   availability: 'Available for new opportunities',
-  linkedin_url: '',
+  linkedin_url: 'https://linkedin.com/in/miskr-dires-17290031a',
   twitter_url: '',
   telegram_url: '',
   youtube_url: '',
@@ -871,6 +871,36 @@ async function seedSkills() {
   console.log(`[skills] seeded ${SKILLS.length} categories, ${total} skills`);
 }
 
+async function seedCertificates() {
+  const certs = readJson('certificates.json');
+  let created = 0;
+  for (let i = 0; i < certs.length; i += 1) {
+    const c = certs[i];
+    const existing = await prisma.certificate.findFirst({ where: { title: c.title, issuer: c.issuer }, select: { id: true } });
+    if (existing) continue;
+    const buffer = readFileSync(path.join(dataDir, 'certificates', c.file));
+    const media = await prisma.media.create({
+      data: { filename: c.file, mimeType: 'image/jpeg', size: buffer.byteLength, sha256: createHash('sha256').update(buffer).digest('hex'), kind: 'image', data: buffer },
+      select: { id: true },
+    });
+    await prisma.certificate.create({
+      data: {
+        title: c.title,
+        issuer: c.issuer,
+        issuedAt: c.issuedAt ? new Date(`${c.issuedAt}T00:00:00Z`) : null,
+        credentialId: c.credentialId || null,
+        credentialUrl: c.credentialUrl || null,
+        description: c.description || null,
+        mediaId: media.id,
+        published: true,
+        sortOrder: (i + 1) * 10,
+      },
+    });
+    created += 1;
+  }
+  console.log(`[certificates] ${created} new · ${certs.length} in seed (existing certificates are left untouched)`);
+}
+
 async function main() {
   console.log('Seeding portfolio database…');
   await seedAdmin();
@@ -880,6 +910,7 @@ async function main() {
   await seedApks();
   await seedExperience();
   await seedSkills();
+  await seedCertificates();
 
   const [projects, repos, apkReleases, apkAssets, certs, messages] = await Promise.all([
     prisma.project.count(),

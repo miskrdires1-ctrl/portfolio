@@ -382,7 +382,7 @@ export default async function HomePage() {
                         <img
                           src={`/api/media/${cert.mediaId}`}
                           alt={`${cert.title} certificate`}
-                          className="aspect-[4/3] w-full rounded-lg object-cover"
+                          className="aspect-[4/3] w-full rounded-lg border border-site-line bg-white object-contain"
                           loading="lazy"
                           decoding="async"
                         />

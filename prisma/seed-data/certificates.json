@@ -1,0 +1,83 @@
+[
+  {
+    "file": "google-cloud-ml-engineer.jpg",
+    "title": "Google Cloud Certified — Professional Machine Learning Engineer",
+    "issuer": "Google Cloud",
+    "issuedAt": "2025-10-18",
+    "credentialId": null,
+    "credentialUrl": null,
+    "description": "Professional certification for framing ML problems and designing, building, deploying and monitoring ML models on Google Cloud. Series ID 5700 · valid through 18 Oct 2027."
+  },
+  {
+    "file": "coursera-foundations-of-coding-fullstack.jpg",
+    "title": "Foundations of Coding Full-Stack",
+    "issuer": "Microsoft · Coursera",
+    "issuedAt": "2026-02-12",
+    "credentialId": "1BX1IGZ5VIC4",
+    "credentialUrl": "https://www.coursera.org/verify/1BX1IGZ5VIC4",
+    "description": "Online non-credit course authorized by Microsoft and offered through Coursera — full-stack coding foundations."
+  },
+  {
+    "file": "udacity-android-developer-fundamentals.jpg",
+    "title": "Android Developer Fundamentals",
+    "issuer": "Udacity",
+    "issuedAt": "2025-11-20",
+    "credentialId": "0dbd353a-c608-11f0-b20a-db6274e9aaff",
+    "credentialUrl": "https://www.udacity.com/certificate/e/0dbd353a-c608-11f0-b20a-db6274e9aaff",
+    "description": "Verified Nanodegree Program completion covering Android development fundamentals — UI, lifecycle, data persistence, and core building blocks for production mobile apps."
+  },
+  {
+    "file": "udacity-artificial-intelligence-fundamentals.jpg",
+    "title": "Artificial Intelligence Fundamentals",
+    "issuer": "Udacity",
+    "issuedAt": "2025-11-20",
+    "credentialId": "9c560c02-c60a-11f0-8048-e315e5482e81",
+    "credentialUrl": "https://www.udacity.com/certificate/e/9c560c02-c60a-11f0-8048-e315e5482e81",
+    "description": "Verified Nanodegree Program completion covering AI fundamentals — machine learning concepts, model workflows, and applied intelligence for software products."
+  },
+  {
+    "file": "udacity-data-analysis-fundamentals.jpg",
+    "title": "Data Analysis Fundamentals",
+    "issuer": "Udacity",
+    "issuedAt": "2025-11-20",
+    "credentialId": "79e4d3dc-c60b-11f0-83e8-3b7c5c18ad76",
+    "credentialUrl": "https://www.udacity.com/certificate/e/79e4d3dc-c60b-11f0-83e8-3b7c5c18ad76",
+    "description": "Verified Nanodegree Program completion covering data analysis fundamentals — data wrangling, exploratory analysis, and practical workflows for decision-ready insights."
+  },
+  {
+    "file": "udacity-programming-fundamentals.jpg",
+    "title": "Programming Fundamentals",
+    "issuer": "Udacity",
+    "issuedAt": "2025-11-20",
+    "credentialId": "f76cc62c-c609-11f0-9acc-2398ddd90af2",
+    "credentialUrl": "https://www.udacity.com/certificate/e/f76cc62c-c609-11f0-9acc-2398ddd90af2",
+    "description": "Verified Nanodegree Program completion covering programming fundamentals — control flow, data structures, and the core craft of writing reliable, maintainable code."
+  },
+  {
+    "file": "certificate-of-web-development.jpg",
+    "title": "Certificate of Web Development",
+    "issuer": "Independent Award",
+    "issuedAt": null,
+    "credentialId": null,
+    "credentialUrl": null,
+    "description": "Awarded in recognition of exceptional accomplishments and perseverance in achieving remarkable results in web development. Signed by Juliana Silva, Manager."
+  },
+  {
+    "file": "app-development-timmerman-industries.jpg",
+    "title": "App Development — Certificate of Completion",
+    "issuer": "Timmerman Industries",
+    "issuedAt": "2020-04-08",
+    "credentialId": null,
+    "credentialUrl": null,
+    "description": "Successfully completed App Development training at Timmerman Industries, recognized with an A+ distinction for outstanding performance."
+  },
+  {
+    "file": "certificate-of-achievement-excellence.jpg",
+    "title": "Certificate of Achievement — Excellence",
+    "issuer": "Independent Award",
+    "issuedAt": "2017-01-20",
+    "credentialId": null,
+    "credentialUrl": null,
+    "description": "Certificate of Excellence awarded for outstanding performance, dedication and a consistent commitment to quality. Signed by Samira Hadid, Awarding Officer."
+  }
+]

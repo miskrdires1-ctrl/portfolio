@@ -11,7 +11,7 @@ export const SETTING_DEFAULTS = {
   github_username: process.env.GITHUB_USERNAME || 'miskrdires1-ctrl',
   location: 'Addis Ababa, Ethiopia',
   availability: 'Available for new opportunities',
-  linkedin_url: '',
+  linkedin_url: 'https://linkedin.com/in/miskr-dires-17290031a',
   twitter_url: '',
   telegram_url: '',
   youtube_url: '',

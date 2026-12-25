@@ -62,7 +62,7 @@ export default async function CertificatesPage() {
                   <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-site-line bg-site-panel transition-colors hover:border-site-accent/40">
                     {cert.media ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/api/media/${cert.media.id}`} alt={`${cert.title} certificate`} className="aspect-[4/3] w-full border-b border-site-line bg-site-panel2 object-cover" />
+                      <img src={`/api/media/${cert.media.id}`} alt={`${cert.title} certificate`} className="aspect-[4/3] w-full border-b border-site-line bg-white object-contain" />
                     ) : (
                       <div className="relative flex aspect-[16/7] items-center justify-center overflow-hidden border-b border-site-line bg-[#060f0c]">
                         <div className="site-grid absolute inset-0 opacity-60" aria-hidden="true" />
