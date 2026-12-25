@@ -43,7 +43,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-50 border-b border-site-line/70 bg-site-bg/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-[70px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-[66px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-3" aria-label={`${displayName} — home`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -54,12 +54,12 @@ export function Navbar({
             className="h-[30px] w-auto shrink-0 drop-shadow-[0_4px_14px_rgba(61,220,151,0.35)] transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
           />
           <span className="flex flex-col leading-none">
-            <span className="text-[15px] font-semibold tracking-[-0.01em] text-site-ink">{displayName}</span>
-            <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.12em] text-site-muted">{roleTitle}</span>
+            <span className="text-[16px] font-semibold tracking-[-0.01em] text-site-ink">{displayName}</span>
+            <span className="mt-[5px] text-[11px] font-normal text-[#9aaba4]">{roleTitle}</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+        <nav className="hidden h-full items-center gap-0.5 lg:flex xl:gap-1" aria-label="Main">
           {NAV.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -68,12 +68,14 @@ export function Navbar({
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative rounded-lg px-3 py-2 text-[13.5px] font-medium transition-colors',
-                  active ? 'text-site-ink' : 'text-site-ink2 hover:text-site-ink',
+                  'relative flex h-full items-center whitespace-nowrap px-2.5 text-[13.5px] font-medium transition-colors xl:px-3 xl:text-[14px]',
+                  active ? 'text-site-accent' : 'text-[#c3d1cb] hover:text-site-ink',
                 )}
               >
                 {item.label}
-                {active ? <span className="absolute inset-x-3 -bottom-[19px] h-[2px] rounded-full bg-site-accent shadow-[0_0_12px_var(--site-glow-strong)]" /> : null}
+                {active ? (
+                  <span className="absolute inset-x-2.5 bottom-[3px] h-[2px] rounded-full bg-gradient-accent shadow-[0_0_12px_var(--site-glow-strong)] xl:inset-x-3" />
+                ) : null}
               </Link>
             );
           })}
@@ -82,7 +84,7 @@ export function Navbar({
         <div className="flex items-center gap-2">
           <Link
             href="/contact"
-            className="btn-sheen bg-gradient-accent hidden h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold text-site-accent-ink shadow-[0_12px_28px_-14px_rgba(61,220,151,0.6)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] sm:inline-flex"
+            className="btn-sheen bg-gradient-accent hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold text-site-accent-ink shadow-[0_12px_28px_-14px_rgba(61,220,151,0.6)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] sm:inline-flex"
           >
             Hire Me <ArrowRight className="size-3.5" />
           </Link>

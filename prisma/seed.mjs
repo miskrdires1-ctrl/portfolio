@@ -608,7 +608,7 @@ const SKILLS = [
 
 const SETTINGS = {
   site_title: 'Miskr Dires — Full-Stack Software Developer',
-  site_tagline: 'I build scalable web applications, powerful Android apps and innovative systems that solve real-world problems.',
+  site_tagline: 'Crafting robust, high-performance digital solutions with modern technologies. Turning complex business problems into scalable, production-ready software.',
   display_name: 'Miskr Dires',
   role_title: 'Full-Stack Software Developer',
   contact_email: 'miskrdires11@gmail.com',

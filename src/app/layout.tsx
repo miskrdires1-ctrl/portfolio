@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Poppins } from 'next/font/google';
+import { Playfair_Display, Poppins } from 'next/font/google';
 import './globals.css';
 import { getSettings } from '@/lib/settings';
 import { siteUrl } from '@/lib/site';
@@ -9,6 +9,13 @@ const poppins = Poppins({
   variable: '--font-poppins',
   display: 'swap',
   weight: ['300', '400', '500', '600', '700'],
+});
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-playfair',
+  display: 'swap',
+  weight: ['500', '600', '700'],
 });
 
 export const viewport: Viewport = {
@@ -65,7 +72,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={poppins.variable} suppressHydrationWarning>
+    <html lang="en" className={`${poppins.variable} ${playfair.variable}`} suppressHydrationWarning>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

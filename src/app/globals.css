@@ -3,6 +3,7 @@
 @theme {
   --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-display: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-hero: var(--font-playfair), "Playfair Display", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* Light tokens — used by the admin console */
@@ -181,6 +182,231 @@ body {
 
 .bg-gradient-accent {
   background-image: linear-gradient(96deg, var(--site-accent-2) 0%, var(--site-accent) 52%, var(--site-accent-deep) 100%);
+}
+
+/* ---------------------------------------------------------------------------
+   Home hero — matching the emerald laptop mockup, animated and smooth
+   --------------------------------------------------------------------------- */
+.hero-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(61, 220, 151, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(61, 220, 151, 0.075) 1px, transparent 1px);
+  background-size: 52px 52px;
+  -webkit-mask-image: radial-gradient(115% 95% at 62% 36%, #000 26%, transparent 84%);
+  mask-image: radial-gradient(115% 95% at 62% 36%, #000 26%, transparent 84%);
+}
+
+.hero-ambient {
+  position: absolute;
+  left: 26%;
+  top: -22%;
+  width: 78%;
+  height: 132%;
+  pointer-events: none;
+  background:
+    radial-gradient(44% 46% at 60% 46%, rgba(61, 220, 151, 0.25) 0%, transparent 70%),
+    radial-gradient(30% 34% at 86% 58%, rgba(45, 212, 191, 0.13) 0%, transparent 72%);
+  filter: blur(18px);
+  animation: hero-ambient 10s ease-in-out infinite alternate;
+}
+@keyframes hero-ambient {
+  from { opacity: 0.72; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+.hero-bottom-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 7rem;
+  background: linear-gradient(to bottom, rgba(5, 10, 8, 0), #050a08 90%);
+}
+
+.hero-serif {
+  font-family: var(--font-hero);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.hero-name {
+  background-image: linear-gradient(
+    104deg,
+    #33c491 0%,
+    #2bb686 12%,
+    #5cddac 24%,
+    #a8f2d2 37%,
+    #f1fef8 50%,
+    #a8f2d2 63%,
+    #5cddac 76%,
+    #2bb686 88%,
+    #33c491 100%
+  );
+  background-size: 200% 100%;
+  background-position: 100% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.06em;
+  animation: hero-name-sheen 11s ease-in-out infinite alternate;
+}
+@keyframes hero-name-sheen {
+  from { background-position: 100% 50%; }
+  to { background-position: 0% 50%; }
+}
+
+/* Entrance — staggered, GPU-friendly (transform + opacity only). */
+.hero-rise {
+  opacity: 0;
+  animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes hero-rise {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.hero-dot {
+  box-shadow: 0 0 10px rgba(61, 220, 151, 0.9);
+  animation: hero-dot 2.6s ease-in-out infinite;
+}
+@keyframes hero-dot {
+  0%, 100% { opacity: 0.55; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.hero-ghost-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.035);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.hero-art-in {
+  opacity: 0;
+  animation: hero-art-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.14s forwards;
+}
+@keyframes hero-art-in {
+  from { opacity: 0; transform: translate3d(26px, 16px, 0) scale(0.975); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.hero-art-img {
+  object-position: 50% 32%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 13%),
+    linear-gradient(to left, transparent 0%, #000 7%),
+    linear-gradient(to bottom, transparent 0%, #000 8%),
+    linear-gradient(to top, transparent 0%, #000 12%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 13%),
+    linear-gradient(to left, transparent 0%, #000 7%),
+    linear-gradient(to bottom, transparent 0%, #000 8%),
+    linear-gradient(to top, transparent 0%, #000 12%);
+  mask-composite: intersect;
+}
+
+/* Pointer parallax — driven by --mx / --my (range -0.5..0.5) set on the section. */
+.hero-parallax {
+  transform: translate3d(calc(var(--mx, 0) * -16px), calc(var(--my, 0) * -12px), 0);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.hero-parallax-strong {
+  transform: translate3d(calc(var(--mx, 0) * -32px), calc(var(--my, 0) * -24px), 0);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Gentle idle float for the glass cards. */
+.hero-float {
+  animation: hero-float 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-float-card { animation-duration: 8.5s; animation-delay: -1.4s; }
+.hero-float-b { animation-duration: 7.2s; animation-delay: -0.6s; }
+.hero-float-c { animation-duration: 6.6s; animation-delay: -3.2s; }
+@keyframes hero-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -9px, 0); }
+}
+
+.hero-glass {
+  border: 1px solid rgba(190, 245, 222, 0.22);
+  background: linear-gradient(160deg, rgba(214, 246, 232, 0.11) 0%, rgba(118, 188, 164, 0.06) 55%, rgba(64, 122, 108, 0.05) 100%);
+  box-shadow: 0 22px 50px -22px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
+  backdrop-filter: blur(10px) saturate(130%);
+}
+
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 10px;
+  border: 1px solid rgba(134, 243, 189, 0.22);
+  background: rgba(16, 38, 34, 0.72);
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #f1f7f4;
+  box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@media (min-width: 640px) {
+  .hero-chip { padding: 8px 15px; font-size: 13.5px; border-radius: 11px; }
+}
+
+.hero-particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: #a6f6d3;
+  box-shadow: 0 0 9px 2px rgba(61, 220, 151, 0.6);
+  opacity: 0.2;
+  pointer-events: none;
+  animation: hero-twinkle 5.2s ease-in-out infinite;
+  animation-delay: var(--pd, 0s);
+}
+@keyframes hero-twinkle {
+  0%, 100% { opacity: 0.12; transform: scale(0.7); }
+  50% { opacity: 0.95; transform: scale(1.15); }
+}
+
+/* Data pulses travelling along the flowchart connectors. */
+.flow-pulse {
+  stroke-dasharray: 2 26;
+  animation: flow-dash 2.8s linear infinite;
+}
+@keyframes flow-dash {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -28; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-art-in {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+  .hero-name,
+  .hero-dot,
+  .hero-ambient,
+  .hero-float,
+  .hero-particle {
+    animation: none !important;
+  }
+  .hero-parallax,
+  .hero-parallax-strong {
+    transform: none !important;
+    transition: none !important;
+  }
+  .flow-pulse {
+    display: none;
+  }
 }
 
 .font-display {

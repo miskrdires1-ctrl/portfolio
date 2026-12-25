@@ -3,9 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
-  Braces,
-  Code2,
-  Layers,
   Mail,
   MapPin,
   Phone,
@@ -13,6 +10,7 @@ import {
 } from 'lucide-react';
 import { ProjectCover } from '@/components/site/project-cover';
 import { GithubIcon } from '@/components/site/github-icon';
+import { Hero } from '@/components/site/hero';
 import { Reveal } from '@/components/site/reveal';
 import { buttonClass } from '@/components/ui/button';
 import {
@@ -109,86 +107,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* ----------------------------------------------------------------- Hero */}
-      <section className="relative overflow-hidden">
-        <div className="site-glow absolute -top-44 right-[-12%] h-[620px] w-[760px] rounded-full opacity-80 blur-2xl" aria-hidden="true" />
-        <div className="relative mx-auto max-w-[1240px] px-4 pb-6 pt-10 sm:px-6 sm:pt-14 lg:pb-10">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <p className="inline-flex items-center gap-2 rounded-full border border-site-line bg-site-panel/70 px-3.5 py-1.5 text-[12px] font-medium text-site-ink2 backdrop-blur">
-                <span className="size-1.5 rounded-full bg-site-accent" />
-                {settings.role_title}
-              </p>
-
-              <h1 className="site-heading mt-6 text-[44px] leading-[1.04] sm:text-[58px] xl:text-[66px]">
-                <span className="text-gradient-accent block pb-1.5">{settings.display_name}</span>
-                <span className="mt-1 block text-[26px] leading-[1.15] text-site-ink sm:text-[33px] xl:text-[37px]">{settings.role_title}</span>
-              </h1>
-
-              <p className="mt-5 max-w-lg text-[15.5px] leading-relaxed text-site-ink2">{settings.site_tagline}</p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/projects" className={buttonClass('accent', 'lg')}>
-                  Explore My Work <ArrowRight className="size-4" />
-                </Link>
-                <Link href="/contact" className={buttonClass('accentOutline', 'lg')}>
-                  <Mail className="size-4 text-site-accent" /> Contact Me
-                </Link>
-              </div>
-
-              <p className="mt-8 inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.26em] text-site-muted">
-                <span className="h-px w-6 bg-site-accent/70" aria-hidden="true" />
-                Build <span className="text-site-accent">·</span> Innovate <span className="text-site-accent">·</span> Scale
-              </p>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="relative mx-auto max-w-[560px]">
-                <div
-                  className="absolute -inset-x-10 -inset-y-8 rounded-[48px] bg-[radial-gradient(58%_58%_at_60%_45%,rgba(61,220,151,0.34),transparent_70%)] blur-2xl"
-                  aria-hidden="true"
-                />
-                <div className="relative overflow-hidden rounded-[28px] border border-site-line/80 shadow-site">
-                  <picture>
-                    <source
-                      type="image/webp"
-                      srcSet="/images/hero-workspace-640.webp 640w, /images/hero-workspace.webp 1280w"
-                      sizes="(min-width: 1024px) 560px, 92vw"
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/hero-workspace.jpg"
-                      alt="Laptop showing code on a dark marble desk beside a green plant"
-                      className="aspect-[5/4] w-full object-cover"
-                      width={1280}
-                      height={1024}
-                      fetchPriority="high"
-                      decoding="async"
-                    />
-                  </picture>
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#050a08]/60 via-transparent to-transparent" aria-hidden="true" />
-                </div>
-
-                <div className="absolute -left-4 top-[15%] hidden items-center gap-3 rounded-2xl border border-site-line bg-site-panel/85 px-4 py-3 shadow-site backdrop-blur-xl sm:flex">
-                  <span className="grid size-9 place-items-center rounded-xl bg-site-accent-soft text-site-accent">
-                    <Code2 className="size-[18px]" />
-                  </span>
-                  <span>
-                    <span className="block text-[13px] font-semibold leading-tight text-site-ink">Clean Code</span>
-                    <span className="block text-[11px] leading-tight text-site-muted">Better Solutions</span>
-                  </span>
-                </div>
-
-                <div className="absolute right-[-10px] top-[10%] hidden flex-col items-center gap-1.5 rounded-2xl border border-site-line bg-site-panel/85 px-3 py-2.5 shadow-site backdrop-blur-xl sm:flex">
-                  <Braces className="size-4 text-site-accent" />
-                </div>
-                <div className="absolute bottom-[8%] right-[-10px] hidden flex-col items-center gap-1.5 rounded-2xl border border-site-line bg-site-panel/85 px-3 py-2.5 shadow-site backdrop-blur-xl sm:flex">
-                  <Layers className="size-4 text-site-accent" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <Hero displayName={settings.display_name} roleTitle={settings.role_title} tagline={settings.site_tagline} />
 
       {/* ----------------------------------------------------- Featured projects */}
       <section className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-6 sm:pt-16">
