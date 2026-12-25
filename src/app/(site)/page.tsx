@@ -1,21 +1,20 @@
 import Link from 'next/link';
 import {
   ArrowRight,
-  ArrowUpRight,
   Award,
   Mail,
   MapPin,
   Phone,
   Smartphone,
 } from 'lucide-react';
-import { ProjectCover } from '@/components/site/project-cover';
-import { GithubIcon } from '@/components/site/github-icon';
+import { FeaturedWorks, type FeaturedWork } from '@/components/site/featured-works';
 import { Hero } from '@/components/site/hero';
 import { Reveal } from '@/components/site/reveal';
 import { buttonClass } from '@/components/ui/button';
 import {
   getCertificates,
   getExperienceItems,
+  getHomeStats,
   getPublicApkRows,
   getPublishedProjects,
   getSkillCategories,
@@ -46,20 +45,44 @@ function shortTitle(title: string) {
   return title.split(' — ')[0];
 }
 
+const INDUSTRY: Record<string, string> = {
+  'student-bridge': 'Education',
+  'school-apks': 'Education',
+  'schoollink-admin': 'Education',
+  'silicon-labs-checklist': 'Education',
+  'my-projects': 'Education',
+  aurevia: 'Hospitality',
+  'aurevia-prototypes': 'Hospitality',
+  nexora: 'Enterprise SaaS',
+  docintel: 'Document AI',
+};
+
 export default async function HomePage() {
-  const [projects, apkRows, categories, settings, experience, certificates] = await Promise.all([
+  const [projects, apkRows, categories, settings, experience, certificates, stats] = await Promise.all([
     getPublishedProjects(),
     getPublicApkRows(),
     getSkillCategories(),
     getSettings(),
     getExperienceItems(),
     getCertificates(),
+    getHomeStats(),
   ]);
 
-  const featured = projects.filter((p) => p.featured);
-  const liveFeatured = featured.filter((p) => isReachableLive(p.liveUrl));
-  const otherFeatured = featured.filter((p) => !isReachableLive(p.liveUrl));
-  const showcase = [...liveFeatured, ...otherFeatured].slice(0, 3);
+  const works: FeaturedWork[] = projects
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((p) => ({
+      slug: p.slug,
+      title: shortTitle(p.title),
+      category: p.category,
+      description: p.tagline,
+      tech: p.techStack.slice(0, 4),
+      industry: INDUSTRY[p.slug] ?? null,
+      liveUrl: isReachableLive(p.liveUrl) ? p.liveUrl : null,
+      repoUrl: p.repoUrl || (p.githubRepo ? `https://github.com/${p.githubRepo}` : null),
+      shot: p.screenshotUrl ?? null,
+    }));
+  const githubUrl = `https://github.com/${settings.github_username || 'miskrdires1-ctrl'}?tab=repositories`;
 
   const sortedApks = [...apkRows].sort((a, b) => {
     if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
@@ -109,87 +132,8 @@ export default async function HomePage() {
       {/* ----------------------------------------------------------------- Hero */}
       <Hero displayName={settings.display_name} roleTitle={settings.role_title} tagline={settings.site_tagline} />
 
-      {/* ----------------------------------------------------- Featured projects */}
-      <section className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-6 sm:pt-16">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-          <Reveal className="lg:col-span-3">
-            <p className="text-[13px] font-semibold text-site-accent">My Projects</p>
-            <h2 className="site-heading mt-2 text-[32px] leading-[1.08] text-site-ink sm:text-[38px]">
-              Featured
-              <br />
-              Projects
-            </h2>
-            <p className="mt-3.5 max-w-xs text-sm leading-relaxed text-site-ink2">
-              A selection of my best work, built with passion and professionalism.
-            </p>
-            <Link href="/projects" className={buttonClass('panel', 'default', 'mt-6')}>
-              View All Projects <ArrowRight className="size-4" />
-            </Link>
-          </Reveal>
-
-          <div className="lg:col-span-9">
-            {showcase.length > 0 ? (
-              <Reveal delay={0.05}>
-                <div className="grid gap-4 sm:grid-cols-3">
-                  {showcase.map((project) => {
-                    const repoLink =
-                      ('repoUrl' in project && (project as { repoUrl?: string | null }).repoUrl) ||
-                      (project.githubRepo ? `https://github.com/${project.githubRepo}` : null);
-                    const live = isReachableLive(project.liveUrl);
-                    return (
-                      <article
-                        key={project.slug}
-                        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-site-line bg-site-panel transition-all duration-300 hover:-translate-y-1 hover:border-site-accent/40 hover:shadow-site"
-                      >
-                        <Link href={`/projects/${project.slug}`} className="block p-2.5 pb-0" tabIndex={-1} aria-hidden="true">
-                          <div className="overflow-hidden rounded-xl border border-site-line2">
-                            <ProjectCover
-                              title={shortTitle(project.title)}
-                              category={project.category}
-                              seed={project.slug}
-                              repoPath={project.githubRepo}
-                              tech={project.techStack}
-                              className="aspect-[16/10] w-full transition-transform duration-500 group-hover:scale-[1.03]"
-                            />
-                          </div>
-                        </Link>
-                        <div className="flex flex-1 flex-col p-4 pt-3.5">
-                          <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-site-ink">
-                            <Link href={`/projects/${project.slug}`} className="transition-colors hover:text-site-accent">
-                              {shortTitle(project.title)}
-                            </Link>
-                          </h3>
-                          <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-site-ink2">{project.tagline}</p>
-                          <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 text-[13px] font-semibold">
-                            {live ? (
-                              <a href={project.liveUrl as string} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-site-accent transition-colors hover:text-site-ink">
-                                Live Demo <ArrowUpRight className="size-3.5" />
-                              </a>
-                            ) : (
-                              <Link href={`/projects/${project.slug}`} className="inline-flex items-center gap-1 text-site-accent transition-colors hover:text-site-ink">
-                                Case Study <ArrowRight className="size-3.5" />
-                              </Link>
-                            )}
-                            {repoLink ? (
-                              <a href={repoLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-site-ink2 transition-colors hover:text-site-accent">
-                                <GithubIcon className="size-3.5" /> GitHub
-                              </a>
-                            ) : null}
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </Reveal>
-            ) : (
-              <p className="rounded-2xl border border-dashed border-site-line bg-site-panel/60 px-6 py-10 text-center text-sm text-site-muted">
-                No projects are published yet. Sign in to the admin dashboard to add the first one.
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
+      {/* ------------------------------------------------------- Featured works */}
+      <FeaturedWorks works={works} githubUrl={githubUrl} repoCount={stats.repos} />
 
       {/* ----------------------------------------------------------- Tech stack */}
       <section className="mx-auto max-w-[1240px] px-4 pt-16 sm:px-6">

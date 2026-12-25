@@ -30,6 +30,7 @@ export async function getPublishedProjects() {
       features: string[];
       repoUrl: string | null;
       liveNote: string | null;
+      sortOrder: number;
       updatedAt: string;
     } = {
       slug: p.slug,
@@ -40,6 +41,7 @@ export async function getPublishedProjects() {
       status: p.status,
       year: p.year,
       featured: p.featured,
+      sortOrder: p.sortOrder,
       githubRepo: p.githubRepo,
       liveUrl: p.liveUrl,
       liveLabel: p.liveLabel,

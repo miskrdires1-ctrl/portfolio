@@ -138,7 +138,7 @@ const PROJECTS = [
     year: 2026,
     featured: true,
     published: true,
-    sortOrder: 1,
+    sortOrder: 3,
     repoUrl: `${GH}/aurevia`,
     liveUrl: AUREVIA_LIVE_URL,
     liveLabel: 'Open AUREVIA web console',
@@ -180,7 +180,7 @@ const PROJECTS = [
     year: 2026,
     featured: true,
     published: true,
-    sortOrder: 2,
+    sortOrder: 5,
     repoUrl: `${GH}/school-apks`,
     liveUrl: null,
     liveLabel: null,
@@ -219,7 +219,7 @@ const PROJECTS = [
     year: 2026,
     featured: true,
     published: true,
-    sortOrder: 3,
+    sortOrder: 1,
     repoUrl: `${GH}/student-bridge`,
     liveUrl: 'https://student-bridge-chi.vercel.app',
     liveLabel: 'Open Student Bridge',
@@ -258,7 +258,7 @@ const PROJECTS = [
     year: 2026,
     featured: true,
     published: true,
-    sortOrder: 4,
+    sortOrder: 6,
     repoUrl: `${GH}/nexora`,
     liveUrl: 'https://nexora-web-three-taupe.vercel.app',
     liveLabel: 'Open Nexora web app',
@@ -296,7 +296,7 @@ const PROJECTS = [
     year: 2026,
     featured: false,
     published: true,
-    sortOrder: 5,
+    sortOrder: 4,
     repoUrl: `${GH}/docintel`,
     liveUrl: 'https://docintel-pi.vercel.app',
     liveLabel: 'Open DocIntel',
@@ -333,7 +333,7 @@ const PROJECTS = [
     year: 2026,
     featured: false,
     published: true,
-    sortOrder: 6,
+    sortOrder: 7,
     repoUrl: `${GH}/my-projects`,
     liveUrl: 'https://my-projects-two-kappa.vercel.app',
     liveLabel: 'Open snapshot deployment',
@@ -366,7 +366,7 @@ const PROJECTS = [
     year: 2026,
     featured: false,
     published: true,
-    sortOrder: 7,
+    sortOrder: 8,
     repoUrl: `${GH}/checklist-`,
     liveUrl: null,
     liveLabel: null,
@@ -401,7 +401,7 @@ const PROJECTS = [
     year: 2026,
     featured: false,
     published: true,
-    sortOrder: 8,
+    sortOrder: 2,
     repoUrl: `${GH}/schoollink-admin`,
     liveUrl: 'https://miskrdires1-ctrl.github.io/schoollink-admin/',
     liveLabel: 'Open SchoolLink Admin',
@@ -720,6 +720,28 @@ async function seedProjects() {
   console.log(`[projects] upserted ${PROJECTS.length} curated case studies`);
 }
 
+async function seedProjectShots() {
+  const shots = [
+    { slug: 'student-bridge', file: 'student-bridge-signin.jpg', caption: 'Student Bridge sign-in screen on the live deployment' },
+    { slug: 'schoollink-admin', file: 'schoollink-admin-signin.jpg', caption: 'SchoolLink Admin console sign-in on GitHub Pages' },
+    { slug: 'aurevia', file: 'aurevia-dashboard.jpg', caption: 'AUREVIA owner dashboard in the demo workspace' },
+    { slug: 'docintel', file: 'docintel-landing.jpg', caption: 'DocIntel landing page on the live deployment' },
+  ];
+  let created = 0;
+  for (const s of shots) {
+    const project = await prisma.project.findUnique({ where: { slug: s.slug }, select: { id: true, _count: { select: { screenshots: true } } } });
+    if (!project || project._count.screenshots > 0) continue;
+    const buffer = readFileSync(path.join(dataDir, 'screenshots', s.file));
+    const media = await prisma.media.create({
+      data: { filename: s.file, mimeType: 'image/jpeg', size: buffer.byteLength, sha256: createHash('sha256').update(buffer).digest('hex'), kind: 'image', data: buffer },
+      select: { id: true },
+    });
+    await prisma.screenshot.create({ data: { projectId: project.id, mediaId: media.id, caption: s.caption, sortOrder: 0 } });
+    created += 1;
+  }
+  console.log(`[shots] ${created} new project screenshots (existing screenshots are left untouched)`);
+}
+
 const ASSET_OVERRIDES = {
   'miskrdires1-ctrl/aurevia|AUREVIA-Mobile-v1.1-debug.apk': {
     appName: 'AUREVIA Mobile — Staff App',
@@ -906,6 +928,7 @@ async function main() {
   await seedAdmin();
   await seedSettings();
   await seedProjects();
+  await seedProjectShots();
   await seedGithubSnapshot();
   await seedApks();
   await seedExperience();
