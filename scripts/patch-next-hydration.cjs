@@ -98,6 +98,16 @@ const EDITS = [
 
 const root = path.join(__dirname, '..', 'node_modules', 'next', 'dist');
 
+// Webpack's persistent cache snapshots node_modules as immutable, so a cached
+// module compiled from the unpatched app-index.js survives the edit above.
+// `--clean` (used by `npm run build`) drops those caches before `next build`.
+if (process.argv.includes('--clean')) {
+  for (const dir of ['.next/cache/webpack', '.next/cache/swc']) {
+    fs.rmSync(path.join(__dirname, '..', dir), { recursive: true, force: true });
+  }
+  console.log('[patch-next-hydration] cleared stale webpack/swc build cache');
+}
+
 for (const rel of FILES) {
   const file = path.join(root, rel);
   if (!fs.existsSync(file)) continue;

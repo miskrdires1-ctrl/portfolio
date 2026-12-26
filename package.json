@@ -5,7 +5,7 @@
   "description": "Portfolio of miskrdires1-ctrl — projects, live apps and Android APK library pulled from GitHub",
   "scripts": {
     "dev": "next dev -p 3001",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && node scripts/patch-next-hydration.cjs --clean && next build",
     "start": "next start -p 3001",
     "lint": "next lint",
     "db:dev": "node scripts/embedded-pg.mjs",
