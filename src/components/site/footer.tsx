@@ -87,7 +87,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             href="#top"
             aria-label="Back to top"
             title="Back to top"
-            className="ml-1 grid size-9 place-items-center rounded-full border border-site-accent/40 bg-site-accent-soft text-site-accent transition-all hover:-translate-y-0.5 hover:bg-site-accent hover:text-site-accent-ink"
+            className="ml-1 grid size-9 place-items-center rounded-full border border-site-accent/40 bg-site-accent-soft text-site-accent transition-all hover:-translate-y-0.5 hover:bg-site-accent-deep hover:text-site-accent-ink"
           >
             <ArrowUp className="size-4" />
           </a>

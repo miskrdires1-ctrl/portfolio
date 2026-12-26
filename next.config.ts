@@ -3,6 +3,9 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Render metadata into <head> for every user agent instead of streaming it into
+  // <body> and hoisting it on the client, which intermittently raced hydration.
+  htmlLimitedBots: /.*/,
   serverExternalPackages: ['@prisma/client', 'prisma', 'pdfkit'],
   experimental: {
     serverActions: {

@@ -36,6 +36,7 @@ export default async function EditExperiencePage({ params }: { params: Promise<{
         <ExperienceForm
           item={{
             id: item.id,
+            kind: item.kind,
             role: item.role,
             organization: item.organization,
             location: item.location,

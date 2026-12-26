@@ -4,6 +4,7 @@ import { saveExperienceAction } from '@/app/admin/actions';
 
 export type ExperienceFormData = {
   id: string;
+  kind: string;
   role: string;
   organization: string;
   location: string | null;
@@ -31,6 +32,18 @@ export function ExperienceForm({ item }: { item?: ExperienceFormData }) {
       }
     >
       {e ? <input type="hidden" name="id" value={e.id} /> : null}
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="exp-kind">Category</Label>
+        <select
+          id="exp-kind"
+          name="kind"
+          defaultValue={e?.kind ?? 'independent'}
+          className="h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:max-w-sm"
+        >
+          <option value="independent">Independent product — software I initiated and developed</option>
+          <option value="employment">Professional experience — employment or organizational role</option>
+        </select>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="exp-role">Role</Label>

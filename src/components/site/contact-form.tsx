@@ -95,7 +95,7 @@ export function ContactForm() {
   if (status === 'sent') {
     return (
       <div role="status" className="rounded-2xl border border-site-accent/30 bg-site-accent-soft p-6 text-center sm:p-8">
-        <span className="mx-auto grid size-12 place-items-center rounded-full bg-site-accent text-site-accent-ink">
+        <span className="mx-auto grid size-12 place-items-center rounded-full bg-site-accent-deep text-site-accent-ink">
           <CheckCircle2 className="size-6" />
         </span>
         <h3 className="site-heading mt-4 text-[24px] text-site-ink">Message received</h3>

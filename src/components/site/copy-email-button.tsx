@@ -49,7 +49,7 @@ export function CopyEmailButton({
         variant === 'panel' &&
           'h-10 rounded-full border border-site-line bg-site-panel px-4 text-sm font-semibold text-site-ink hover:border-site-accent/60 hover:bg-site-panel2',
         variant === 'accent' &&
-          'btn-sheen bg-gradient-accent h-11 rounded-full px-5 text-sm font-semibold text-site-accent-ink shadow-[0_16px_36px_-18px_rgba(61,220,151,0.6)] hover:brightness-110',
+          'btn-sheen bg-gradient-accent h-11 rounded-full px-5 text-sm font-semibold text-site-accent-ink shadow-[0_16px_36px_-18px_rgba(157, 178, 208,0.6)] hover:brightness-110',
         variant === 'address' &&
           'group w-full justify-between gap-3 rounded-xl border border-site-line bg-site-panel px-3.5 py-3 text-sm font-medium text-site-ink2 hover:border-site-accent/50',
         className,

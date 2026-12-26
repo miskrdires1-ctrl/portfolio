@@ -9,7 +9,7 @@ export default function RootNotFound() {
       <div className="site-glow absolute -top-24 left-1/2 h-80 w-[640px] -translate-x-1/2 rounded-full opacity-70 blur-2xl" aria-hidden="true" />
       <div className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-4 py-24 text-center sm:px-6">
         <Link href="/" className="inline-flex items-center gap-3" aria-label="Miskr Dires — home">
-          <span className="grid size-11 place-items-center rounded-xl bg-site-accent font-sans text-base font-extrabold tracking-tight text-site-accent-ink shadow-[0_0_28px_var(--site-glow-strong)]">
+          <span className="grid size-11 place-items-center rounded-xl bg-site-accent-deep font-sans text-base font-extrabold tracking-tight text-site-accent-ink shadow-[0_0_28px_var(--site-glow-strong)]">
             MD
           </span>
           <span className="text-left">

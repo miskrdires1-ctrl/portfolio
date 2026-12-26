@@ -1,33 +1,37 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowUpRight, BriefcaseBusiness, CalendarDays, CheckCircle2, FolderGit2 } from 'lucide-react';
-import { PageHero } from '@/components/site/section';
-import { Reveal } from '@/components/site/reveal';
-import { buttonClass } from '@/components/ui/button';
+import { ArrowUpRight } from 'lucide-react';
+import { PageHero, SectionLabel } from '@/components/site/section';
+import { ContactBand, JourneySplit, type JourneyItem } from '@/components/site/home-sections';
 import { getExperienceItems, getRepoRows } from '@/lib/queries';
-import { formatDate, formatMonth, relativeTime } from '@/lib/utils';
+import { getSettings } from '@/lib/settings';
+import { formatDate, relativeTime } from '@/lib/utils';
+import { ogImage } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Experience',
-  description: 'Professional work history — systems designed, built and shipped, with the repositories that prove it.',
+  title: 'Experience — independent products and professional roles',
+  description: 'Independent products I initiated and developed, kept separate from employment and organizational roles — each entry linked to the public work it produced.',
   alternates: { canonical: '/experience' },
+  openGraph: { images: [ogImage], title: 'Experience — independent products and professional roles', url: '/experience' },
 };
 
-function durationLabel(start: string, end: string | null): string {
-  const [sy, sm] = start.split('-').map(Number);
-  const endDate = end ? end.split('-').map(Number) : [new Date().getUTCFullYear(), new Date().getUTCMonth() + 1];
-  const months = Math.max(1, (endDate[0] - sy) * 12 + (endDate[1] - sm) + (end ? 0 : 0));
-  if (months < 12) return `${months} mo`;
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  return rest === 0 ? `${years} yr` : `${years} yr ${rest} mo`;
-}
-
 export default async function ExperiencePage() {
-  const [items, repos] = await Promise.all([getExperienceItems(), getRepoRows()]);
-  const timeline = repos.filter((r) => !r.isProfile && r.pushedAt).slice(0, 8);
+  const [items, repos, settings] = await Promise.all([getExperienceItems(), getRepoRows(), getSettings()]);
+  const journey: JourneyItem[] = items.map((e) => ({
+    id: e.id,
+    kind: e.kind,
+    role: e.role,
+    organization: e.organization,
+    startDate: e.startDate,
+    endDate: e.endDate,
+    summary: e.summary,
+    highlights: e.highlights,
+    url: e.url,
+  }));
+  const independent = journey.filter((j) => j.kind !== 'employment');
+  const employment = journey.filter((j) => j.kind === 'employment');
+  const timeline = repos.filter((r) => !r.isProfile && r.pushedAt).slice(0, 10);
 
   return (
     <>
@@ -35,99 +39,62 @@ export default async function ExperiencePage() {
         eyebrow="Experience"
         title={
           <>
-            Work history, backed by <span className="italic text-site-accent">shipped code</span>
+            Independent products and <span className="italic text-site-accent-2">professional roles</span>, kept apart.
           </>
         }
-        description="A timeline of the engagements and builds behind this portfolio. Each entry links to the public work it produced — repositories, releases and live applications."
+        description={
+          items.length > 0
+            ? `${independent.length} independent product${independent.length === 1 ? '' : 's'} and ${employment.length} professional role${employment.length === 1 ? '' : 's'} are listed below. Entries are never mixed, and each date and title comes from the stored record rather than an estimate.`
+            : 'Software I initiated and developed myself is listed separately from employment and organizational roles.'
+        }
       />
 
-      <section className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-6">
-        {items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-site-line bg-site-panel/60 px-6 py-14 text-center">
-            <BriefcaseBusiness className="mx-auto size-8 text-site-muted" />
-            <p className="mt-3 text-base font-semibold text-site-ink">No experience entries published yet</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-site-muted">
-              Work history is maintained from the admin dashboard. Nothing is invented here — entries appear once they are added.
-            </p>
-            <Link href="/admin" className={buttonClass('accent', 'default', 'mt-5')}>
-              Manage experience
-            </Link>
+      {items.length === 0 ? (
+        <section className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
+          <div className="rounded-lg border border-dashed border-site-line px-6 py-14 text-center">
+            <p className="text-base font-semibold text-site-ink">No experience entries published yet</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-site-muted">Experience is maintained from the admin dashboard. Nothing is invented here — entries appear once they are added.</p>
           </div>
-        ) : (
-          <ol className="relative space-y-5 border-l-2 border-site-line pl-5 sm:pl-8">
-            {items.map((item, i) => (
-              <Reveal key={item.id} as="li" delay={Math.min(i * 0.04, 0.2)} className="relative">
-                <span className="absolute -left-[27px] top-6 grid size-4 place-items-center rounded-full border-2 border-site-bg bg-site-accent shadow-[0_0_14px_var(--site-glow-strong)] sm:-left-[39px]" aria-hidden="true" />
-                <article className="rounded-2xl border border-site-line bg-site-panel p-5 transition-colors hover:border-site-accent/40 sm:p-6">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <h2 className="site-heading text-[21px] leading-snug text-site-ink">{item.role}</h2>
-                      <p className="mt-1 text-sm font-semibold text-site-accent">
-                        {item.organization}
-                        {item.location ? <span className="font-normal text-site-muted"> · {item.location}</span> : null}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-site-line bg-site-panel2 px-3 py-1 text-xs font-medium text-site-ink2">
-                        <CalendarDays className="size-3.5 text-site-accent" />
-                        {formatMonth(item.startDate)} — {formatMonth(item.endDate)}
-                      </span>
-                      <span className="font-mono text-[11px] text-site-muted">{durationLabel(item.startDate, item.endDate)}</span>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-site-ink2">{item.summary}</p>
-                  {item.highlights.length > 0 ? (
-                    <ul className="mt-4 grid gap-2">
-                      {item.highlights.map((h, j) => (
-                        <li key={j} className="flex items-start gap-2.5 text-sm leading-relaxed text-site-ink2">
-                          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-site-accent" aria-hidden="true" />
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  {item.url ? (
-                    <a href={item.url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-site-accent hover:text-site-ink">
-                      View work <ArrowUpRight className="size-4" />
-                    </a>
-                  ) : null}
-                </article>
-              </Reveal>
-            ))}
-          </ol>
-        )}
+        </section>
+      ) : (
+        <JourneySplit independent={independent} employment={employment} heading={false} />
+      )}
 
-        {timeline.length > 0 ? (
-          <div className="mt-16">
-            <div className="mb-6">
-              <p className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-site-accent">
-                <span className="h-px w-6 bg-site-accent/70" aria-hidden="true" /> Building in public
+      {timeline.length > 0 ? (
+        <section className="border-b border-site-line">
+          <div className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 sm:py-20">
+            <div className="max-w-[62ch]">
+              <SectionLabel>Building in public</SectionLabel>
+              <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[34px]">Recent repository activity</h2>
+              <p className="mt-3.5 text-[15.5px] leading-[1.7] text-site-ink2">
+                The latest push dates straight from the GitHub sync — the most objective record of what is being worked on.
               </p>
-              <h2 className="site-heading mt-3 text-[26px] leading-tight text-site-ink sm:text-[32px]">Recent repository activity</h2>
-              <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-site-ink2">The latest push dates straight from the GitHub sync — the most objective record of what is being worked on.</p>
             </div>
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <ul className="mt-8 border-t border-site-line">
               {timeline.map((repo) => (
-                <li key={repo.fullName} className="min-w-0">
-                  <a href={repo.htmlUrl} target="_blank" rel="noreferrer" className="group flex items-center justify-between gap-3 rounded-xl border border-site-line bg-site-panel px-4 py-3.5 transition-colors hover:border-site-accent/50">
-                    <span className="flex min-w-0 items-center gap-3">
-                      <FolderGit2 className="size-4 shrink-0 text-site-muted" />
-                      <span className="min-w-0">
-                        <span className="block truncate font-mono text-sm font-semibold text-site-ink transition-colors group-hover:text-site-accent">{repo.name}</span>
-                        <span className="block truncate text-xs text-site-muted">{repo.description || 'Public repository'}</span>
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right text-xs text-site-muted">
-                      <span className="block font-medium text-site-ink2">{formatDate(repo.pushedAt, { day: false })}</span>
-                      <span>{relativeTime(repo.pushedAt)}</span>
+                <li key={repo.fullName} className="border-b border-site-line2">
+                  <a href={repo.htmlUrl} target="_blank" rel="noreferrer" className="group grid gap-2 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-6">
+                    <span className="font-mono text-[13.5px] font-semibold text-site-ink transition-colors group-hover:text-site-accent sm:col-span-4">{repo.fullName}</span>
+                    <span className="truncate text-[13.5px] text-site-muted sm:col-span-5">{repo.description || 'Public repository'}</span>
+                    <span className="text-[12px] text-site-muted sm:col-span-3 sm:text-right">
+                      <span className="font-medium text-site-ink2">{formatDate(repo.pushedAt, { day: false })}</span> · {relativeTime(repo.pushedAt)}
                     </span>
                   </a>
                 </li>
               ))}
             </ul>
+            <p className="mt-6 inline-flex items-center gap-1.5 text-[13px] text-site-muted">
+              Every public repository is listed on the{' '}
+              <a href="/projects#repositories" className="font-medium text-site-accent underline decoration-site-accent/40 underline-offset-4 hover:text-site-ink">
+                work page
+              </a>
+              . <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </p>
           </div>
-        ) : null}
-      </section>
+        </section>
+      ) : null}
+
+      <ContactBand email={settings.contact_email} phone={settings.phone} location={settings.location} />
     </>
   );
 }

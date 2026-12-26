@@ -30,6 +30,7 @@ export async function getPublishedProjects() {
       features: string[];
       repoUrl: string | null;
       liveNote: string | null;
+      screenshotCaption: string | null;
       sortOrder: number;
       updatedAt: string;
     } = {
@@ -50,6 +51,7 @@ export async function getPublishedProjects() {
       language: repo?.language ?? null,
       pushedAt: repo?.pushedAt ?? null,
       screenshotUrl: firstShot?.media ? `/api/media/${firstShot.media.id}` : (firstShot?.externalUrl ?? null),
+      screenshotCaption: firstShot?.caption ?? null,
       apkCount: p._count.apkReleases,
       description: p.description,
       role: p.role,

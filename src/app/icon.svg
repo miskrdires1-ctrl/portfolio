@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#86f3bd"/>
-      <stop offset="0.5" stop-color="#3ddc97"/>
-      <stop offset="1" stop-color="#1fbf7a"/>
+      <stop offset="0" stop-color="#c6d4e6"/>
+      <stop offset="0.5" stop-color="#9db2d0"/>
+      <stop offset="1" stop-color="#536b91"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#050a08"/>
-  <rect x="2" y="2" width="60" height="60" rx="12.5" fill="none" stroke="#3ddc97" stroke-opacity="0.35" stroke-width="2"/>
+  <rect width="64" height="64" rx="14" fill="#17191c"/>
+  <rect x="2" y="2" width="60" height="60" rx="12.5" fill="none" stroke="#9db2d0" stroke-opacity="0.35" stroke-width="2"/>
   <g transform="translate(32 32) scale(0.31) translate(-77 -74)">
     <path d="M 47.0 12.0 L 27.0 27.0 L 15.0 45.0 L 10.0 62.0 L 10.0 83.0 L 15.0 100.0 L 25.0 116.0 L 38.0 128.0 L 53.0 136.0 L 63.0 138.0 L 44.0 124.0 L 35.0 113.0 L 27.0 94.0 L 27.0 74.0 L 32.0 58.0 L 35.0 57.0 L 47.0 74.0 L 65.0 93.0 L 72.0 103.0 L 77.0 116.0 L 86.0 97.0 L 107.0 74.0 L 117.0 59.0 L 121.0 57.0 L 127.0 74.0 L 127.0 94.0 L 117.0 116.0 L 101.0 132.0 L 91.0 138.0 L 101.0 136.0 L 121.0 124.0 L 129.0 116.0 L 139.0 100.0 L 144.0 83.0 L 144.0 62.0 L 140.0 48.0 L 132.0 33.0 L 122.0 22.0 L 109.0 13.0 L 101.0 10.0 L 110.0 25.0 L 109.0 37.0 L 98.0 55.0 L 85.0 69.0 L 79.0 79.0 L 76.0 80.0 L 53.0 51.0 L 45.0 37.0 L 44.0 25.0 L 53.0 10.0 Z" fill="url(#g)" fill-rule="evenodd"/>
   </g>

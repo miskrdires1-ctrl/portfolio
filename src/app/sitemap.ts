@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { buildAppCatalog } from '@/lib/apps';
 import { prisma } from '@/lib/prisma';
+import { getPublicApkRows } from '@/lib/queries';
 import { siteUrl } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -24,11 +26,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   try {
-    const projects = await prisma.project.findMany({
-      where: { published: true },
-      select: { slug: true, updatedAt: true },
-      orderBy: { sortOrder: 'asc' },
-    });
+    const [projects, apks] = await Promise.all([
+      prisma.project.findMany({
+        where: { published: true },
+        select: { slug: true, updatedAt: true },
+        orderBy: { sortOrder: 'asc' },
+      }),
+      getPublicApkRows(),
+    ]);
+    const apps = buildAppCatalog(apks);
     return [
       ...staticRoutes,
       ...projects.map((p) => ({
@@ -36,6 +42,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: p.updatedAt,
         changeFrequency: 'weekly' as const,
         priority: 0.8,
+      })),
+      ...apps.map((a) => ({
+        url: `${siteUrl}/android/${a.slug}`,
+        lastModified: a.latestDate ?? new Date(),
+        changeFrequency: 'monthly' as const,
+        priority: 0.7,
       })),
     ];
   } catch {

@@ -122,6 +122,7 @@ model Certificate {
 
 model ExperienceItem {
   id           String   @id @default(cuid())
+  kind         String   @default("independent") // independent | employment
   role         String
   organization String
   location     String?

@@ -239,7 +239,7 @@ export function ApkLibrary({ assets, compact = false }: { assets: ApkRow[]; comp
                       target="_blank"
                       rel="noreferrer"
                       download
-                      className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-site-accent px-4 text-sm font-semibold text-site-accent-ink shadow-[0_14px_30px_-16px_var(--site-glow-strong)] transition-all hover:brightness-110"
+                      className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-site-accent-deep px-4 text-sm font-semibold text-site-accent-ink shadow-[0_14px_30px_-16px_var(--site-glow-strong)] transition-all hover:brightness-110"
                       aria-label={`Download ${a.appName || a.name}${a.versionName ? ` version ${a.versionName}` : ''} (${formatBytes(a.size)})`}
                     >
                       <Download className="size-4" /> Download APK

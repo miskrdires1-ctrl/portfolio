@@ -8,17 +8,14 @@ import { CopyEmailButton } from '@/components/site/copy-email-button';
 import { cn } from '@/lib/utils';
 
 const NAV = [
-  { href: '/', label: 'Home' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/android', label: 'Android Apps' },
+  { href: '/projects', label: 'Work' },
+  { href: '/android', label: 'Android' },
   { href: '/certificates', label: 'Certificates' },
   { href: '/experience', label: 'Experience' },
   { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
 ];
 
 function isActive(pathname: string, href: string) {
-  if (href === '/') return pathname === '/';
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -41,25 +38,36 @@ export function Navbar({
     setOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const prevOverflow = document.body.style.overflow;
+    root.dataset.navOpen = 'true';
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      delete root.dataset.navOpen;
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-50 border-b border-site-line/70 bg-site-bg/75 backdrop-blur-xl">
-      <div className="mx-auto flex h-[66px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="group flex shrink-0 items-center gap-3" aria-label={`${displayName} — home`}>
+    <header className="sticky top-0 z-50 border-b border-site-line bg-site-bg/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-[68px] max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label={`${displayName} — home`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.svg"
-            alt=""
-            width={30}
-            height={29}
-            className="h-[30px] w-auto shrink-0 drop-shadow-[0_4px_14px_rgba(61,220,151,0.35)] transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
-          />
+          <img src="/logo.svg" alt="" width={28} height={27} className="h-7 w-auto shrink-0" />
           <span className="flex flex-col leading-none">
-            <span className="text-[16px] font-semibold tracking-[-0.01em] text-site-ink">{displayName}</span>
-            <span className="mt-[5px] text-[11px] font-normal text-[#9aaba4]">{roleTitle}</span>
+            <span className="text-[15.5px] font-semibold tracking-[-0.01em] text-site-ink">{displayName}</span>
+            <span className="mt-[5px] hidden text-[11px] font-normal text-site-muted sm:block">{roleTitle}</span>
           </span>
         </Link>
 
-        <nav className="hidden h-full items-center gap-0.5 lg:flex xl:gap-1" aria-label="Main">
+        <nav className="hidden h-full items-center gap-1 lg:flex" aria-label="Main">
           {NAV.map((item) => {
             const active = isActive(pathname, item.href);
             return (
@@ -68,14 +76,12 @@ export function Navbar({
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative flex h-full items-center whitespace-nowrap px-2.5 text-[13.5px] font-medium transition-colors xl:px-3 xl:text-[14px]',
-                  active ? 'text-site-accent' : 'text-[#c3d1cb] hover:text-site-ink',
+                  'relative flex h-full items-center whitespace-nowrap px-3.5 text-[14px] font-medium transition-colors',
+                  active ? 'text-site-ink' : 'text-site-ink2 hover:text-site-ink',
                 )}
               >
                 {item.label}
-                {active ? (
-                  <span className="absolute inset-x-2.5 bottom-[3px] h-[2px] rounded-full bg-gradient-accent shadow-[0_0_12px_var(--site-glow-strong)] xl:inset-x-3" />
-                ) : null}
+                {active ? <span className="absolute inset-x-3.5 bottom-0 h-[2px] bg-site-accent" aria-hidden="true" /> : null}
               </Link>
             );
           })}
@@ -84,13 +90,16 @@ export function Navbar({
         <div className="flex items-center gap-2">
           <Link
             href="/contact"
-            className="btn-sheen bg-gradient-accent hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold text-site-accent-ink shadow-[0_12px_28px_-14px_rgba(61,220,151,0.6)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110 active:scale-[0.97] sm:inline-flex"
+            className={cn(
+              'hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-accent px-5 text-[13.5px] font-semibold text-site-accent-ink transition-all duration-150 hover:brightness-110 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent-2 sm:inline-flex',
+              isActive(pathname, '/contact') && 'ring-2 ring-site-accent-2/50 ring-offset-2 ring-offset-site-bg',
+            )}
           >
             Hire Me <ArrowRight className="size-3.5" />
           </Link>
           <button
             type="button"
-            className="grid size-9 place-items-center rounded-full border border-site-line bg-site-panel text-site-ink lg:hidden"
+            className="grid size-10 place-items-center rounded-full border border-site-line text-site-ink transition-colors hover:border-site-accent/60 lg:hidden"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -102,35 +111,46 @@ export function Navbar({
       </div>
 
       {open ? (
-        <div id="mobile-nav" className="border-t border-site-line bg-site-bg/95 backdrop-blur-xl lg:hidden">
-          <nav className="mx-auto grid max-w-[1240px] grid-cols-2 gap-1 px-4 py-3 sm:px-6" aria-label="Mobile">
-            {NAV.map((item) => (
+        <div id="mobile-nav" className="border-t border-site-line bg-site-bg lg:hidden">
+          <nav className="mx-auto max-w-[1240px] px-4 py-4 sm:px-6" aria-label="Mobile">
+            <ul className="divide-y divide-site-line2">
+              {NAV.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isActive(pathname, item.href) ? 'page' : undefined}
+                    className={cn(
+                      'flex items-center justify-between py-3.5 text-[17px] font-medium transition-colors',
+                      isActive(pathname, item.href) ? 'text-site-accent-2' : 'text-site-ink hover:text-site-accent-2',
+                    )}
+                  >
+                    {item.label}
+                    <ArrowRight className="size-4 text-site-muted" aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 grid gap-2">
               <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive(pathname, item.href) ? 'page' : undefined}
-                className={cn(
-                  'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                  isActive(pathname, item.href) ? 'bg-site-accent-soft text-site-accent' : 'text-site-ink2 hover:bg-site-panel2 hover:text-site-ink',
-                )}
+                href="/contact"
+                className="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-gradient-accent text-sm font-semibold text-site-accent-ink active:scale-[0.98]"
               >
-                {item.label}
+                Hire Me <ArrowRight className="size-4" />
               </Link>
-            ))}
-            {contactEmail ? <CopyEmailButton email={contactEmail} variant="panel" className="col-span-2 mt-1 h-10 w-full active:scale-[0.98]" /> : null}
-            <Link
-              href="/contact"
-              className="btn-sheen bg-gradient-accent col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-semibold text-site-accent-ink active:scale-[0.98]"
-            >
-              Hire Me <ArrowRight className="size-4" />
-            </Link>
-            <a
-              href={cvHref}
-              {...(externalCv ? { target: '_blank', rel: 'noreferrer' } : { download: '' })}
-              className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-site-line text-sm font-medium text-site-ink2 active:scale-[0.98]"
-            >
-              <Download className="size-4" /> Download CV
-            </a>
+              <div className="grid grid-cols-2 gap-2">
+                {contactEmail ? <CopyEmailButton email={contactEmail} variant="panel" className="h-11 w-full rounded-full text-[13px] active:scale-[0.98]" /> : null}
+                <a
+                  href={cvHref}
+                  {...(externalCv ? { target: '_blank', rel: 'noreferrer' } : { download: '' })}
+                  className={cn(
+                    'inline-flex h-11 items-center justify-center gap-1.5 rounded-full border border-site-line text-[13px] font-medium text-site-ink2 transition-colors hover:border-site-accent/60 hover:text-site-ink active:scale-[0.98]',
+                    !contactEmail && 'col-span-2',
+                  )}
+                >
+                  <Download className="size-4" /> Download CV
+                </a>
+              </div>
+            </div>
           </nav>
         </div>
       ) : null}

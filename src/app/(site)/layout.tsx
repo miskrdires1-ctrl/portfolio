@@ -8,11 +8,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <div id="top" className="site-root flex min-h-screen flex-col overflow-x-clip">
       <noscript>
-        <style>{`.reveal,.reveal-group>.reveal-item,.fw-card,.tx-card,.tx-item,.cr-tile,.apk-card,.apk-row{opacity:1!important;transform:none!important}`}</style>
+        <style>{`.reveal,.reveal-group>.reveal-item{opacity:1!important;transform:none!important}`}</style>
       </noscript>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-site-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-site-accent-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-site-accent-deep focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-site-accent-ink"
       >
         Skip to content
       </a>

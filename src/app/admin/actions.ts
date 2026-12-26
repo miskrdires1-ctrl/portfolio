@@ -354,6 +354,7 @@ export async function saveExperienceAction(_prev: ActionState, formData: FormDat
   if (Object.keys(errors).length > 0) return fail('Please fix the highlighted fields.', errors);
 
   const data = {
+    kind: str(formData, 'kind') === 'employment' ? 'employment' : 'independent',
     role,
     organization,
     location: str(formData, 'location') || null,

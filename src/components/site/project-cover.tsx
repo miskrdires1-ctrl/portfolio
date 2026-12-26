@@ -1,10 +1,10 @@
 import { cn } from '@/lib/utils';
 
 const PALETTES = [
-  { glow: 'rgba(61,220,151,0.36)', chip: 'border-site-accent/25 bg-site-accent-soft text-site-accent' },
-  { glow: 'rgba(45,212,191,0.28)', chip: 'border-teal-300/25 bg-teal-400/10 text-teal-200' },
-  { glow: 'rgba(96,165,250,0.28)', chip: 'border-sky-300/25 bg-sky-400/10 text-sky-200' },
-  { glow: 'rgba(61,220,151,0.36)', chip: 'border-site-accent/25 bg-site-accent-soft text-site-accent' },
+  { glow: 'rgba(157, 178, 208, 0.30)', chip: 'border-site-accent/25 bg-site-accent-soft text-site-accent' },
+  { glow: 'rgba(83, 107, 145, 0.36)', chip: 'border-site-accent/20 bg-site-accent-soft text-site-accent-2' },
+  { glow: 'rgba(198, 212, 230, 0.16)', chip: 'border-site-ink/15 bg-site-ink/[0.06] text-site-ink2' },
+  { glow: 'rgba(83, 107, 145, 0.24)', chip: 'border-site-accent/25 bg-site-accent-soft text-site-accent' },
 ];
 
 function paletteFor(seed: string) {
@@ -42,7 +42,7 @@ export function ProjectCover({
   const titleClass = title.length > 46 ? 'text-lg' : title.length > 26 ? 'text-xl' : 'text-2xl';
 
   return (
-    <div className={cn('relative isolate overflow-hidden bg-[#060f0c]', className)} aria-hidden="true">
+    <div className={cn('relative isolate overflow-hidden bg-[#101214]', className)} aria-hidden="true">
       <div className="site-grid absolute inset-0 opacity-50" />
       <div className="absolute -right-16 -top-24 size-72 rounded-full blur-3xl" style={{ background: palette.glow }} />
       <div className="absolute -bottom-24 -left-16 size-64 rounded-full bg-[radial-gradient(circle_at_center,var(--site-glow-soft),transparent_70%)] blur-2xl" />

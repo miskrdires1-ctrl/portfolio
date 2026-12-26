@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { PageHero } from '@/components/site/section';
 import { getSettings } from '@/lib/settings';
+import { ogImage } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'How this portfolio handles the information you send through the contact form, cookies and third-party links.',
   alternates: { canonical: '/privacy' },
+  openGraph: { images: [ogImage], title: 'Privacy Policy', description: 'How this portfolio handles the information you send through the contact form, cookies and third-party links.', url: '/privacy' },
 };
 
 const SECTIONS: { heading: string; body: string[] }[] = [
@@ -55,28 +57,28 @@ export default async function PrivacyPage() {
         title="Privacy Policy"
         description="A short, plain-language description of what this site stores and why. Last updated December 2026."
       />
-      <section className="mx-auto max-w-[860px] px-4 pt-12 sm:px-6">
-        <div className="space-y-8">
+      <section className="mx-auto max-w-[860px] px-4 pt-12 pb-20 sm:px-6">
+        <div className="border-t border-site-line">
           {SECTIONS.map((s) => (
-            <div key={s.heading} className="rounded-2xl border border-site-line bg-site-panel p-6 sm:p-7">
-              <h2 className="site-heading text-[20px] leading-snug text-site-ink sm:text-[22px]">{s.heading}</h2>
+            <div key={s.heading} className="border-b border-site-line2 py-7">
+              <h2 className="site-heading text-[22px] leading-snug text-site-ink sm:text-[24px]">{s.heading}</h2>
               {s.body.map((p) => (
-                <p key={p.slice(0, 32)} className="mt-3 text-[15px] leading-relaxed text-site-ink2">
+                <p key={p.slice(0, 32)} className="site-prose mt-3 max-w-[68ch] text-[15.5px] leading-[1.7] text-site-ink2">
                   {p}
                 </p>
               ))}
             </div>
           ))}
-          {settings.contact_email ? (
-            <p className="text-sm text-site-muted">
-              Questions about this policy? Write to{' '}
-              <a href={`mailto:${settings.contact_email}`} className="font-medium text-site-accent hover:text-site-ink">
-                {settings.contact_email}
-              </a>
-              .
-            </p>
-          ) : null}
         </div>
+        {settings.contact_email ? (
+          <p className="mt-6 text-sm text-site-muted">
+            Questions about this policy? Write to{' '}
+            <a href={`mailto:${settings.contact_email}`} className="font-medium text-site-accent underline decoration-site-accent/40 underline-offset-4 hover:text-site-ink">
+              {settings.contact_email}
+            </a>
+            .
+          </p>
+        ) : null}
       </section>
     </>
   );

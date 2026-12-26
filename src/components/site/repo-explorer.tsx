@@ -56,7 +56,7 @@ export function RepoExplorer({ repos }: { repos: RepoRow[] }) {
 
   return (
     <div>
-      <div className="flex flex-col gap-3 rounded-2xl border border-site-line bg-site-panel p-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 rounded-lg border border-site-line bg-site-panel p-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-site-muted" aria-hidden="true" />
           <Input
@@ -102,15 +102,15 @@ export function RepoExplorer({ repos }: { repos: RepoRow[] }) {
       </p>
 
       {filtered.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-dashed border-site-line bg-site-panel/50 px-6 py-12 text-center">
+        <div className="mt-4 rounded-lg border border-dashed border-site-line bg-site-panel/40 px-6 py-12 text-center">
           <FolderGit2 className="mx-auto size-8 text-site-muted" />
           <p className="mt-3 text-sm font-semibold text-site-ink">No repositories match those filters</p>
           <p className="mt-1 text-sm text-site-muted">Try another keyword or reset the language filter.</p>
         </div>
       ) : (
-        <ul className="mt-4 grid gap-3">
+        <ul className="mt-2 border-t border-site-line">
           {filtered.map((repo) => (
-            <li key={repo.fullName} className="rounded-2xl border border-site-line bg-site-panel p-4 transition-colors hover:border-site-accent/45 sm:p-5">
+            <li key={repo.fullName} className="border-b border-site-line2 py-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -122,7 +122,7 @@ export function RepoExplorer({ repos }: { repos: RepoRow[] }) {
                     {repo.projectSlug ? (
                       <Link
                         href={`/projects/${repo.projectSlug}`}
-                        className="rounded-full border border-site-accent/30 bg-site-accent-soft px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-site-accent hover:bg-site-accent hover:text-site-accent-ink"
+                        className="rounded-full border border-site-accent/30 bg-site-accent-soft px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-site-accent hover:bg-site-accent-deep hover:text-site-accent-ink"
                       >
                         Case study
                       </Link>
@@ -157,7 +157,7 @@ export function RepoExplorer({ repos }: { repos: RepoRow[] }) {
                       href={repo.homepage}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-8 items-center gap-1 rounded-full border border-site-accent/40 px-3 text-xs font-semibold text-site-accent transition-colors hover:bg-site-accent hover:text-site-accent-ink"
+                      className="inline-flex h-8 items-center gap-1 rounded-full border border-site-accent/40 px-3 text-xs font-semibold text-site-accent transition-colors hover:bg-site-accent-deep hover:text-site-accent-ink"
                     >
                       Live app <ArrowUpRight className="size-3.5" />
                     </a>

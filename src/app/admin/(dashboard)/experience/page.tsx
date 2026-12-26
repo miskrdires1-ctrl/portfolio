@@ -20,7 +20,7 @@ export default async function AdminExperiencePage() {
     <>
       <AdminPageHeader
         title="Experience"
-        description="Professional work history shown on the Experience timeline. Add real engagements — client builds and independent products count."
+        description="Experience shown on the public site, split into Independent Products (software you initiated) and Professional Experience (employment and organizational roles). Add real entries only."
         action={
           <a href="#add-experience" className={buttonClass('default', 'default')}>
             <Plus className="size-4" /> Add entry
@@ -44,6 +44,7 @@ export default async function AdminExperiencePage() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <p className="text-sm font-semibold text-ink">{item.role}</p>
                       <span className="text-sm text-muted">· {item.organization}</span>
+                      <Badge variant={item.kind === 'employment' ? 'default' : 'panel'}>{item.kind === 'employment' ? 'Employment' : 'Independent'}</Badge>
                       <Badge variant={item.published ? 'positive' : 'warn'}>{item.published ? 'Published' : 'Hidden'}</Badge>
                     </div>
                     <p className="mt-0.5 text-xs text-muted">

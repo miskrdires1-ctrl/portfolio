@@ -3,7 +3,7 @@ import { prisma } from './prisma';
 
 export const SETTING_DEFAULTS = {
   site_title: 'Miskr Dires — Full-Stack Software Developer',
-  site_tagline: 'Crafting robust, high-performance digital solutions with modern technologies. Turning complex business problems into scalable, production-ready software.',
+  site_tagline: 'Full-Stack Software Developer building web platforms, Android applications and integrated digital systems — from database architecture to production deployment.',
   display_name: 'Miskr Dires',
   role_title: 'Full-Stack Software Developer',
   contact_email: 'miskrdires11@gmail.com',

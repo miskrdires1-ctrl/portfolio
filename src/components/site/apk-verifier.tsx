@@ -139,7 +139,7 @@ export function ApkVerifier({ assets }: { assets: VerifierAsset[] }) {
         {state.kind === 'matched' ? (
           <div className="border-t border-site-accent/25 bg-site-accent-soft px-6 py-5 sm:px-7">
             <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-site-accent text-site-accent-ink">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-site-accent-deep text-site-accent-ink">
                 <BadgeCheck className="size-5" />
               </span>
               <div className="min-w-0 flex-1">
@@ -160,7 +160,7 @@ export function ApkVerifier({ assets }: { assets: VerifierAsset[] }) {
                       href={state.asset.releaseUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-site-accent/50 px-3.5 text-[13px] font-semibold text-site-accent transition-colors hover:bg-site-accent hover:text-site-accent-ink active:scale-[0.97]"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-site-accent/50 px-3.5 text-[13px] font-semibold text-site-accent transition-colors hover:bg-site-accent-deep hover:text-site-accent-ink active:scale-[0.97]"
                     >
                       Open GitHub release <ExternalLink className="size-3.5" />
                     </a>

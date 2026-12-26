@@ -1,27 +1,34 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight, Download, RefreshCw, ShieldCheck, Smartphone, WifiOff } from 'lucide-react';
-import { PageHero, StatTile } from '@/components/site/section';
+import { ArrowRight, ArrowUpRight, Download, RefreshCw, ShieldCheck } from 'lucide-react';
+import { PageHero, SectionLabel } from '@/components/site/section';
 import { ApkLibrary } from '@/components/site/apk-library';
 import { ApkVerifier, type VerifierAsset } from '@/components/site/apk-verifier';
-import { Reveal } from '@/components/site/reveal';
 import { buttonClass } from '@/components/ui/button';
-import { getApkStats, getProfile, getPublicApkRows } from '@/lib/queries';
+import { buildAppCatalog } from '@/lib/apps';
+import { getProfile, getPublicApkRows } from '@/lib/queries';
 import { formatBytes, formatDate, relativeTime } from '@/lib/utils';
+import { ogImage } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Android Apps — APK library',
-  description: 'Download real Android APKs — school attendance, campus management, hospitality and prototype apps with versions, file sizes, release dates and SHA-256 checksums.',
+  title: 'Android — applications and APK releases',
+  description: 'Android applications built and released for schools and hospitality — each with its own page, version history, APK sizes, build dates and SHA-256 checksums.',
   alternates: { canonical: '/android' },
+  openGraph: { images: [ogImage], title: 'Android — applications and APK releases', url: '/android' },
 };
 
+const STEPS = [
+  { n: '01', title: 'Open the application', text: 'Pick an application below for its purpose, version history and checksums, then download the build you need.' },
+  { n: '02', title: 'Allow the install', text: 'The first time, Android asks for permission to install unknown apps. Confirm, install and open the app. Builds are debug-signed unless stated.' },
+  { n: '03', title: 'Verify the checksum', text: 'Every build lists its SHA-256. Drop the downloaded APK into the verifier below to compare the hash on your own device.' },
+];
+
 export default async function AndroidPage() {
-  const [assets, stats, profile] = await Promise.all([getPublicApkRows(), getApkStats(), getProfile()]);
-  const repos = Array.from(new Set(assets.map((a) => a.repoFullName)));
-  const latestDate = stats.latestReleaseDate;
-  const verifyAssets: VerifierAsset[] = assets
+  const [apks, profile] = await Promise.all([getPublicApkRows(), getProfile()]);
+  const catalog = buildAppCatalog(apks);
+  const verifyAssets: VerifierAsset[] = apks
     .filter((a) => Boolean(a.sha256))
     .map((a) => ({
       id: a.id,
@@ -40,91 +47,116 @@ export default async function AndroidPage() {
   return (
     <>
       <PageHero
-        eyebrow="Android Apps"
+        eyebrow="Android"
         title={
           <>
-            APK library — real builds, <span className="italic text-site-accent">real checksums</span>
+            Applications, not just <span className="italic text-site-accent-2">APK files.</span>
           </>
         }
-        description="Every file below is a GitHub release asset published from the repositories. Filter by app, package id or version, check the SHA-256, then download straight from GitHub."
+        description={`${apks.length} published builds across ${catalog.length} Android applications. Each application has its own page with purpose, version history, packages and checksums — and every file comes straight from a GitHub Release.`}
       >
         <div className="flex flex-wrap gap-3">
-          <a href="#library" className={buttonClass('accent', 'default')}>
-            <Download className="size-4" /> Browse downloads
+          <a href="#apps" className={buttonClass('accent', 'lg', 'h-12 px-6 text-[14.5px]')}>
+            Browse applications <ArrowRight className="size-4" />
           </a>
-          <a href="#verify" className={buttonClass('panel', 'default')}>
+          <a href="#library" className={buttonClass('accentOutline', 'lg', 'h-12 px-6 text-[14.5px]')}>
+            <Download className="size-4" /> All APK files
+          </a>
+          <a href="#verify" className={buttonClass('panel', 'lg', 'h-12 px-6 text-[14.5px]')}>
             <ShieldCheck className="size-4" /> Verify a build
           </a>
-          <a href={`https://github.com/${(repos[0] ?? 'miskrdires1-ctrl/school-apks').split('/')[0]}?tab=repositories`} target="_blank" rel="noreferrer" className={buttonClass('panel', 'default')}>
-            GitHub releases
-          </a>
-        </div>
-        <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatTile label="APK files" value={stats.files} hint={`${formatBytes(stats.totalBytes)} total`} />
-          <StatTile label="Distinct packages" value={stats.packages} hint="Android application IDs" />
-          <StatTile label="Release trains" value={stats.releases} hint="grouped by release" />
-          <StatTile label="Latest release" value={latestDate ? formatDate(latestDate) : '—'} hint={latestDate ? relativeTime(latestDate) : undefined} />
         </div>
       </PageHero>
 
-      <section className="mx-auto max-w-[1240px] px-4 pt-12 sm:px-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            { icon: Download, title: 'Download the APK', text: 'Tap “Download APK” on any build. The file is served directly from the repository’s GitHub Releases — nothing is re-hosted or modified.' },
-            { icon: Smartphone, title: 'Allow the install', text: 'Android asks for permission to install unknown apps the first time. Confirm, install and open the app. Debug builds are signed with the Android debug key.' },
-            { icon: ShieldCheck, title: 'Verify the checksum', text: 'Each card shows the SHA-256 recorded in the manifest. Compare it with the downloaded file if you need to be certain the build is intact.' },
-          ].map((s, i) => (
-            <Reveal key={s.title} delay={i * 0.05}>
-              <div className="h-full rounded-2xl border border-site-line bg-site-panel p-5 transition-colors hover:border-site-accent/40">
-                <span className="grid size-10 place-items-center rounded-xl bg-site-accent-soft text-site-accent">
-                  <s.icon className="size-5" />
-                </span>
-                <h3 className="mt-3.5 text-base font-semibold text-site-ink">{s.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-site-ink2">{s.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {verifyAssets.length > 0 ? (
-        <section id="verify" className="mx-auto max-w-[1240px] scroll-mt-24 px-4 pt-8 sm:px-6">
-          <ApkVerifier assets={verifyAssets} />
-        </section>
-      ) : null}
-
-      <section id="library" className="mx-auto max-w-[1240px] scroll-mt-24 px-4 pt-14 sm:px-6">
-        <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <p className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-site-accent">
-              <span className="h-px w-6 bg-site-accent/70" aria-hidden="true" /> Download library
-            </p>
-            <h2 className="site-heading mt-3 text-[26px] leading-tight text-site-ink sm:text-[32px]">All APK releases</h2>
-            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-site-ink2">
-              Pulled automatically from GitHub Releases{profile?.syncedAt ? ` — last synced ${relativeTime(profile.syncedAt)}` : ''}. Release notes, build dates and
-              package names come from the release metadata and the {repos.some((r) => r.endsWith('/school-apks')) ? 'apks.json manifest.' : 'repositories.'}
-            </p>
-          </div>
-          <Link href="/projects/school-apks" className={buttonClass('panel', 'default', 'shrink-0')}>
-            About the catalog <ArrowRight className="size-4" />
-          </Link>
-        </div>
-
-        {assets.length > 0 ? (
-          <ApkLibrary assets={assets} />
-        ) : (
-          <div className="rounded-2xl border border-dashed border-site-line bg-site-panel/60 px-6 py-14 text-center">
-            <WifiOff className="mx-auto size-8 text-site-muted" />
-            <p className="mt-3 text-base font-semibold text-site-ink">No APK releases are available yet</p>
-            <p className="mx-auto mt-1 max-w-md text-sm text-site-muted">
-              Sign in to the admin dashboard and press “Sync from GitHub” to import releases and APK assets from the repositories.
-            </p>
+      {apks.length === 0 ? (
+        <section className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
+          <div className="rounded-lg border border-dashed border-site-line px-6 py-14 text-center">
+            <p className="text-base font-semibold text-site-ink">No APK releases are available yet</p>
+            <p className="mx-auto mt-1 max-w-md text-sm text-site-muted">Sign in to the admin dashboard and press “Sync from GitHub” to import releases and APK assets from the repositories.</p>
             <Link href="/admin" className={buttonClass('accent', 'default', 'mt-5')}>
               <RefreshCw className="size-4" /> Open admin dashboard
             </Link>
           </div>
-        )}
-      </section>
+        </section>
+      ) : (
+        <>
+          <section id="apps" className="mx-auto max-w-[1240px] scroll-mt-24 px-4 pt-14 sm:px-6 sm:pt-16">
+            <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+              <div>
+                <SectionLabel>Applications</SectionLabel>
+                <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[36px]">Every application has its own record</h2>
+              </div>
+              <p className="font-mono text-xs text-site-muted">
+                {catalog.length} apps · {apks.length} builds
+              </p>
+            </div>
+
+            <ul className="mt-8 border-t border-site-line">
+              {catalog.map((app) => (
+                <li key={app.slug} className="border-b border-site-line2">
+                  <Link href={`/android/${app.slug}`} className="group grid gap-3 py-6 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-6">
+                    <div className="sm:col-span-4">
+                      <h3 className="site-heading text-[23px] leading-[1.2] text-site-ink transition-colors group-hover:text-site-accent-2 sm:text-[26px]">{app.name}</h3>
+                      <p className="mt-1.5 break-all font-mono text-[11.5px] text-site-muted">
+                        {app.packages.length === 1 ? app.packages[0] : `${app.packages.length} application IDs`}
+                      </p>
+                    </div>
+                    <p className="text-[14.5px] leading-[1.65] text-site-ink2 sm:col-span-5">{app.tagline}</p>
+                    <div className="sm:col-span-3 sm:text-right">
+                      <p className="font-mono text-[12px] text-site-ink2">
+                        {app.builds.length} build{app.builds.length === 1 ? '' : 's'} · latest v{app.latest.versionName ?? '—'}
+                      </p>
+                      <p className="mt-1 text-[12px] text-site-muted">
+                        {formatBytes(app.latest.size)} · {formatDate(app.latestDate, { month: 'short' })}
+                      </p>
+                      <span className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-accent transition-colors group-hover:text-site-ink">
+                        Open application <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-10 grid gap-6 border-t border-site-line pt-8 sm:grid-cols-3">
+              {STEPS.map((s) => (
+                <div key={s.n} className="flex gap-4">
+                  <span className="font-mono text-[11.5px] font-semibold text-site-accent">{s.n}</span>
+                  <div>
+                    <h3 className="text-[15px] font-semibold text-site-ink">{s.title}</h3>
+                    <p className="mt-1.5 text-[13.5px] leading-[1.65] text-site-ink2">{s.text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {verifyAssets.length > 0 ? (
+            <section id="verify" className="mx-auto max-w-[1240px] scroll-mt-24 px-4 pt-16 sm:px-6">
+              <ApkVerifier assets={verifyAssets} />
+            </section>
+          ) : null}
+
+          <section id="library" className="mx-auto mt-16 scroll-mt-24 border-t border-site-line bg-site-bg-soft">
+            <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 sm:py-16">
+              <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+                <div className="max-w-[62ch]">
+                  <SectionLabel>Downloads</SectionLabel>
+                  <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[34px]">All APK releases</h2>
+                  <p className="mt-3.5 text-[15.5px] leading-[1.7] text-site-ink2">
+                    Pulled automatically from GitHub Releases{profile?.syncedAt ? ` — last synced ${relativeTime(profile.syncedAt)}` : ''}. Release notes, build dates and package names come
+                    from the release metadata and the apks.json manifest.
+                  </p>
+                </div>
+                <Link href="/projects/school-apks" className={buttonClass('panel', 'default', 'shrink-0')}>
+                  How the catalogue is built <ArrowUpRight className="size-4" />
+                </Link>
+              </div>
+              <ApkLibrary assets={apks} />
+            </div>
+          </section>
+        </>
+      )}
     </>
   );
 }

@@ -19,7 +19,7 @@ const playfair = Playfair_Display({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#050a08',
+  themeColor: '#17191c',
   width: 'device-width',
   initialScale: 1,
 };
@@ -60,11 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       locale: 'en_US',
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-    },
+    twitter: { card: 'summary_large_image' },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
     icons: { icon: '/icon.svg' },
   };

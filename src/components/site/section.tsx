@@ -1,8 +1,16 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Reveal } from '@/components/site/reveal';
 import { cn } from '@/lib/utils';
+
+export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={cn('flex items-center gap-3 text-[11.5px] font-medium uppercase tracking-[0.2em] text-site-accent', className)}>
+      <span className="h-px w-7 bg-site-accent" aria-hidden="true" />
+      {children}
+    </p>
+  );
+}
 
 export function SectionHeading({
   eyebrow,
@@ -12,31 +20,28 @@ export function SectionHeading({
   className,
 }: {
   eyebrow: string;
-  title: string;
+  title: ReactNode;
   description?: string;
   action?: { href: string; label: string };
   tone?: 'light' | 'dark';
   className?: string;
 }) {
   return (
-    <Reveal className={cn('mb-9 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end', className)}>
-      <div className="max-w-2xl">
-        <p className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-site-accent">
-          <span className="h-px w-6 bg-site-accent/70" aria-hidden="true" />
-          {eyebrow}
-        </p>
-        <h2 className="site-heading mt-3 text-[28px] leading-[1.12] text-site-ink sm:text-[36px]">{title}</h2>
-        {description ? <p className="mt-3 text-[15px] leading-relaxed text-site-ink2">{description}</p> : null}
+    <div className={cn('mb-9 flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end', className)}>
+      <div className="max-w-[62ch]">
+        <SectionLabel>{eyebrow}</SectionLabel>
+        <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[36px]">{title}</h2>
+        {description ? <p className="mt-3.5 text-[15.5px] leading-[1.7] text-site-ink2">{description}</p> : null}
       </div>
       {action ? (
         <Link
           href={action.href}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-site-line bg-site-panel px-4 py-2 text-[13px] font-semibold text-site-accent transition-colors hover:border-site-accent/60 hover:bg-site-accent-soft"
+          className="group inline-flex shrink-0 items-center gap-1.5 rounded-full border border-site-line px-4 py-2 text-[13.5px] font-medium text-site-ink transition-colors hover:border-site-accent/60 hover:text-site-accent"
         >
-          {action.label} <ArrowRight className="size-4" />
+          {action.label} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
       ) : null}
-    </Reveal>
+    </div>
   );
 }
 
@@ -45,44 +50,28 @@ export function PageHero({
   title,
   description,
   children,
+  aside,
 }: {
   eyebrow: string;
   title: ReactNode;
-  description?: string;
+  description?: ReactNode;
   children?: ReactNode;
+  aside?: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-site-line/60">
-      <div className="site-grid absolute inset-0 opacity-40" aria-hidden="true" />
-      <div className="site-glow absolute -top-24 left-1/2 h-72 w-[680px] -translate-x-1/2 rounded-full opacity-60 blur-2xl" aria-hidden="true" />
-      <div className="relative mx-auto max-w-[1240px] px-4 pb-14 pt-14 sm:px-6 sm:pb-16 sm:pt-20">
-        <p className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-site-accent">
-          <span className="h-px w-6 bg-site-accent/70" aria-hidden="true" />
-          {eyebrow}
-        </p>
-        <h1 className="site-heading mt-4 max-w-3xl text-[36px] leading-[1.08] text-site-ink sm:text-[50px]">{title}</h1>
-        {description ? <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-site-ink2">{description}</p> : null}
-        {children ? <div className="mt-8">{children}</div> : null}
+    <section className="relative overflow-hidden border-b border-site-line">
+      <div className="site-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+      <div className="relative mx-auto max-w-[1240px] px-4 pb-12 pt-12 sm:px-6 sm:pb-14 sm:pt-16">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className={aside ? 'lg:col-span-7' : 'lg:col-span-9'}>
+            <SectionLabel>{eyebrow}</SectionLabel>
+            <h1 className="hero-serif mt-5 max-w-[20ch] text-[38px] leading-[1.04] text-site-ink sm:text-[52px] lg:text-[60px]">{title}</h1>
+            {description ? <p className="mt-5 max-w-[60ch] text-[16.5px] leading-[1.75] text-site-ink2">{description}</p> : null}
+            {children ? <div className="mt-8">{children}</div> : null}
+          </div>
+          {aside ? <div className="lg:col-span-5">{aside}</div> : null}
+        </div>
       </div>
     </section>
-  );
-}
-
-export function StatTile({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: string | number;
-  hint?: string;
-  tone?: 'light' | 'dark';
-}) {
-  return (
-    <div className="rounded-2xl border border-site-line bg-site-panel/80 px-4 py-4 backdrop-blur transition-colors hover:border-site-accent/40">
-      <p className="site-heading tabular text-[28px] leading-none text-site-accent">{value}</p>
-      <p className="mt-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-site-ink">{label}</p>
-      {hint ? <p className="mt-1 text-xs leading-relaxed text-site-muted">{hint}</p> : null}
-    </div>
   );
 }
