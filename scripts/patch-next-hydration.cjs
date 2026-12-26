@@ -33,15 +33,24 @@ const BIN_PATCHED = `        if (initialServerDataLoaded && initialServerDataWri
             initialServerDataBuffer.push(decodedChunk);
         }`;
 
-const REG_ORIG = `        initialServerDataBuffer.forEach((val)=>{
+const REG_ORIG = `function nextServerDataRegisterWriter(ctr) {
+    if (initialServerDataBuffer) {
+        initialServerDataBuffer.forEach((val)=>{
             ctr.enqueue(typeof val === 'string' ? encoder.encode(val) : val);
         });
         if (initialServerDataLoaded && !initialServerDataFlushed) {`;
-const REG_PATCHED = `        initialServerDataBuffer.forEach((val)=>{
+const REG_PATCHED_V1 = `function nextServerDataRegisterWriter(ctr) {
+    if (initialServerDataBuffer) {
+        initialServerDataBuffer.forEach((val)=>{
             ctr.enqueue(typeof val === 'string' ? encoder.encode(val) : val);
         });
         // ${MARK}: the buffer is drained into the stream here; don't replay it on DOMContentLoaded.
         initialServerDataBuffer = [];
+        if (initialServerDataLoaded && !initialServerDataFlushed) {`;
+const REG_PATCHED = `function nextServerDataRegisterWriter(ctr) {
+    // ${MARK}: leave buffered chunks untouched until DOMContentLoaded; only drain
+    // and close here when the document has already finished loading.
+    if (initialServerDataBuffer && initialServerDataLoaded && !initialServerDataFlushed) {
         if (initialServerDataLoaded && !initialServerDataFlushed) {`;
 
 const DOM_ORIG = `const DOMContentLoaded = function() {
@@ -85,6 +94,7 @@ const RESTORE = [
   [TEXT_PATCHED, TEXT_ORIG],
   [BIN_PATCHED, BIN_ORIG],
   [REG_PATCHED, REG_ORIG],
+  [REG_PATCHED_V1, REG_ORIG],
   [DOM_PATCHED_OLD, DOM_ORIG],
   [DOM_PATCHED, DOM_ORIG],
 ];
@@ -92,7 +102,7 @@ const RESTORE = [
 const EDITS = [
   { name: 'text chunk buffering', from: TEXT_ORIG, to: TEXT_PATCHED },
   { name: 'binary chunk buffering', from: BIN_ORIG, to: BIN_PATCHED },
-  { name: 'registerWriter drains buffer', from: REG_ORIG, to: REG_PATCHED },
+  { name: 'registerWriter defers flush to DOMContentLoaded', from: REG_ORIG, to: REG_PATCHED },
   { name: 'flush on DOMContentLoaded', from: DOM_ORIG, to: DOM_PATCHED },
 ];
 
