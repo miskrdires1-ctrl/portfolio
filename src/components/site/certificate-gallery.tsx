@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { BadgeCheck, ExternalLink } from 'lucide-react';
 import { CopyButton } from '@/components/site/copy-button';
@@ -78,13 +79,13 @@ export function CertificateGallery({ items, label }: { items: CertItem[]; label:
           </div>
           <div className="grid place-items-center bg-[#f3f1ec] p-3 sm:p-5">
             {active.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <Image
                 key={active.id}
                 src={active.imageUrl}
                 alt={`${active.title} — certificate issued by ${active.issuer}`}
                 width={1200}
                 height={900}
+                sizes="(min-width: 1024px) 700px, 100vw"
                 className="max-h-[62vh] w-full rounded-sm object-contain"
                 decoding="async"
                 fetchPriority={active.id === items[0].id ? 'high' : 'auto'}
@@ -184,8 +185,7 @@ export function CertificateGallery({ items, label }: { items: CertItem[]; label:
                   >
                     <span className="grid aspect-[4/3] place-items-center overflow-hidden rounded-sm bg-[#f3f1ec]">
                       {item.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                        <Image src={item.imageUrl} alt="" width={208} height={156} sizes="104px" className="h-full w-full object-contain" />
                       ) : null}
                     </span>
                     <span className={cn('mt-1.5 block truncate text-[11px] font-medium', isActive ? 'text-site-ink' : 'text-site-ink2')}>{item.issuer}</span>

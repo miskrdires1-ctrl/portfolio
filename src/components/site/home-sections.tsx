@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
@@ -81,14 +82,12 @@ export function SelectedWork({ works, more }: { works: WorkItem[]; more: WorkInd
                     aria-label={`${w.title} — open case study`}
                   >
                     {w.screenshotUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
+                      <Image
                         src={w.screenshotUrl}
                         alt={`${w.title} — application screenshot`}
                         width={1280}
                         height={800}
-                        loading="lazy"
-                        decoding="async"
+                        sizes="(min-width: 1024px) 700px, 100vw"
                         className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.015]"
                       />
                     ) : (
@@ -484,14 +483,12 @@ export function CredentialsPreview({
                 >
                   <div className="overflow-hidden rounded-md bg-[#f3f1ec]">
                     {c.imageUrl ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
+                      <Image
                         src={c.imageUrl}
                         alt={`${c.title} — certificate issued by ${c.issuer}`}
                         width={800}
                         height={600}
-                        loading="lazy"
-                        decoding="async"
+                        sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw"
                         className="aspect-[4/3] w-full object-contain"
                       />
                     ) : (

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Download } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -54,13 +55,12 @@ export function ProjectCard({ project, className }: { project: ProjectCardData; 
         aria-hidden="true"
       >
         {project.screenshotUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={project.screenshotUrl}
             alt=""
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+            fill
+            sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
+            className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
           />
         ) : (
           <ProjectCover

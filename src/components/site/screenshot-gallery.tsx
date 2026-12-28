@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X, Maximize2 } from 'lucide-react';
 
 export type GalleryShot = { id: string; url: string; caption: string };
@@ -42,8 +43,14 @@ export function ScreenshotGallery({ shots }: { shots: GalleryShot[] }) {
             className="group relative overflow-hidden rounded-xl border border-site-line bg-[#101214] text-left shadow-site transition-all hover:-translate-y-0.5 hover:border-site-accent/45"
             aria-label={`Enlarge screenshot: ${shot.caption || `Screenshot ${i + 1}`}`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={shot.url} alt={shot.caption || `Screenshot ${i + 1}`} className="aspect-[16/10] w-full object-cover object-top" loading="lazy" />
+            <Image
+              src={shot.url}
+              alt={shot.caption || `Screenshot ${i + 1}`}
+              width={1280}
+              height={800}
+              sizes="(min-width: 640px) 540px, 100vw"
+              className="aspect-[16/10] w-full object-cover object-top"
+            />
             <span className="absolute right-3 top-3 grid size-8 place-items-center rounded-lg bg-[#101214]/70 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
               <Maximize2 className="size-4" />
             </span>

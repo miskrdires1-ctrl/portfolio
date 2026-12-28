@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Download, GitFork, Star } from 'lucide-react';
@@ -185,14 +186,14 @@ export default async function ProjectDetailPage({ params }: Props) {
                   <span className="ml-1 truncate font-mono text-[11px] text-site-muted">{project.slug}</span>
                   <span className="ml-auto inline-flex items-center gap-1.5 font-mono text-[11px] text-site-muted">captured from the product</span>
                 </div>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={leadShot.url}
                   alt={leadShot.caption || `${project.title} — screenshot of the running application`}
                   width={1280}
                   height={800}
+                  sizes="(min-width: 1240px) 1200px, 100vw"
                   className="aspect-[16/9] w-full object-cover object-top"
-                  fetchPriority="high"
+                  priority
                   decoding="async"
                 />
               </div>

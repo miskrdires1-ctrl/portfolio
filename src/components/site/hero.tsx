@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
@@ -86,27 +87,26 @@ export function Hero({
                 <Link
                   href={`/projects/${preview.slug}`}
                   className="group block overflow-hidden rounded-lg border border-site-line bg-site-panel transition-colors hover:border-site-accent/50"
-                  aria-label={`${preview.title} — open case study`}
                 >
-                  <span className="flex items-center gap-2 border-b border-site-line2 px-3.5 py-2.5">
-                    <span className="flex gap-1.5" aria-hidden="true">
+                  <span className="flex items-center gap-2 border-b border-site-line2 px-3.5 py-2.5" aria-hidden="true">
+                    <span className="flex gap-1.5">
                       <span className="size-2 rounded-full bg-site-line" />
                       <span className="size-2 rounded-full bg-site-line" />
                       <span className="size-2 rounded-full bg-site-line" />
                     </span>
                     <span className="ml-1 truncate font-mono text-[11px] text-site-muted">{preview.slug}</span>
                     <span className="ml-auto inline-flex items-center gap-1.5 font-mono text-[11px] text-site-accent">
-                      <span className="size-1.5 rounded-full bg-site-accent" aria-hidden="true" /> live
+                      <span className="size-1.5 rounded-full bg-site-accent" /> live
                     </span>
                   </span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={preview.imageUrl}
                     alt={`${preview.title} — screen from the live deployment`}
                     width={1280}
                     height={800}
+                    sizes="(min-width: 1024px) 500px, 100vw"
                     className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.015]"
-                    fetchPriority="high"
+                    priority
                     decoding="async"
                   />
                 </Link>
