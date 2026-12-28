@@ -1,11 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
 import { ArchitectureDiagram } from '@/components/site/architecture-diagram';
 import { ProjectCover } from '@/components/site/project-cover';
+import { ProjectInlineDetail } from '@/components/site/project-inline-detail';
 import { ScreenshotGallery, type GalleryShot } from '@/components/site/screenshot-gallery';
 import {
   CATEGORIES,
@@ -56,11 +57,20 @@ function isStack(v: string | null): v is string {
 export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
   const [category, setCategory] = useState<CategoryId>('all');
   const [stack, setStack] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [stackOpen, setStackOpen] = useState(false);
   const [restored, setRestored] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Restore the previous selection (URL first, then the session copy kept when leaving for a case study).
+  const scrollToDetails = useCallback((slug: string) => {
+    const el = document.getElementById(`details-${slug}`);
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }, []);
+
+  // Restore the previous selection (URL first, then the session copy kept when leaving for a case study)
+  // and open a #slug deep link to a project's inline details.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     let nextCategory: CategoryId = 'all';
@@ -82,9 +92,27 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
         // sessionStorage unavailable — keep defaults
       }
     }
+
+    let nextExpanded: string | null = null;
+    const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+    const target = hash ? items.find((p) => p.slug === hash) : undefined;
+    if (target) {
+      nextExpanded = target.slug;
+      const hidden =
+        (nextCategory !== 'all' && !target.categories.includes(nextCategory)) ||
+        (nextStack !== null && !stackMatches(target.stack, nextStack));
+      if (hidden) {
+        nextCategory = 'all';
+        nextStack = null;
+      }
+    }
+
     setCategory(nextCategory);
     setStack(nextStack);
+    setExpanded(nextExpanded);
     setRestored(true);
+    if (nextExpanded) window.setTimeout(() => scrollToDetails(nextExpanded), 120);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Persist the selection so returning from a case study restores it.
@@ -102,6 +130,35 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
       // ignore storage failures
     }
   }, [category, stack, restored]);
+
+  // Keep the #slug anchor in the URL in sync with the open inline details.
+  useEffect(() => {
+    if (!restored) return;
+    const url = new URL(window.location.href);
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${expanded ? `#${expanded}` : ''}`);
+  }, [expanded, restored]);
+
+  // Follow hash changes (pasted URL, in-page link, back/forward) to open the matching project's details.
+  useEffect(() => {
+    const onHash = () => {
+      const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+      const target = hash ? items.find((p) => p.slug === hash) : undefined;
+      if (!target) {
+        setExpanded(null);
+        return;
+      }
+      setCategory((prev) => (prev !== 'all' && !target.categories.includes(prev) ? 'all' : prev));
+      setStack((prev) => (prev !== null && !stackMatches(target.stack, prev) ? null : prev));
+      setExpanded(target.slug);
+      window.setTimeout(() => scrollToDetails(target.slug), 120);
+    };
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onHash);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('popstate', onHash);
+    };
+  }, [items, scrollToDetails]);
 
   useEffect(() => {
     if (!stackOpen) return;
@@ -149,6 +206,11 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
   const featured = useMemo(() => filtered.find((p) => p.featured) ?? null, [filtered]);
   const gridItems = useMemo(() => (featured ? filtered.filter((p) => p.slug !== featured.slug) : filtered), [filtered, featured]);
 
+  // Close the inline details when the active filters hide that project.
+  useEffect(() => {
+    if (expanded && !filtered.some((p) => p.slug === expanded)) setExpanded(null);
+  }, [expanded, filtered]);
+
   const activeStackLabel = stack ? (STACK_FILTERS.find((s) => s.id === stack)?.label ?? stack) : null;
 
   const clearAll = useCallback(() => {
@@ -157,16 +219,13 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
     setStackOpen(false);
   }, []);
 
-  const goToCaseStudy = useCallback(
+  const toggleDetails = useCallback(
     (slug: string) => {
-      try {
-        window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ category, stack }));
-      } catch {
-        // ignore
-      }
-      return `/projects/${slug}`;
+      const next = expanded === slug ? null : slug;
+      setExpanded(next);
+      if (next) window.setTimeout(() => scrollToDetails(next), 80);
     },
-    [category, stack],
+    [expanded, scrollToDetails],
   );
 
   return (
@@ -307,9 +366,11 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
 
       {/* Featured case study */}
       {featured ? (
+        <Fragment>
         <article
+          id={featured.slug}
           data-featured={featured.slug}
-          className="mt-8 grid gap-7 overflow-hidden rounded-[26px] border border-[rgba(28,27,25,0.1)] bg-white p-5 shadow-[0_36px_80px_-52px_rgba(40,32,20,0.45)] sm:p-7 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-8 lg:p-8"
+          className="mt-8 grid scroll-mt-28 gap-7 overflow-hidden rounded-[26px] border border-[rgba(28,27,25,0.1)] bg-white p-5 shadow-[0_36px_80px_-52px_rgba(40,32,20,0.45)] sm:p-7 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-8 lg:p-8"
         >
           <div className="min-w-0">
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8a6a45]">
@@ -340,12 +401,32 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
                   Live Demo <ArrowRight className="size-3.5" aria-hidden="true" />
                 </a>
               ) : null}
+              <button
+                type="button"
+                onClick={() => toggleDetails(featured.slug)}
+                aria-expanded={expanded === featured.slug}
+                aria-controls={expanded === featured.slug ? `details-${featured.slug}` : undefined}
+                data-action="details"
+                className={cn(
+                  'inline-flex h-10 items-center justify-center gap-1.5 rounded-full border px-4 text-[13px] font-semibold transition-colors',
+                  expanded === featured.slug
+                    ? 'border-[#141518] bg-[#141518] text-[#f7f4ee] hover:bg-[#2b2c30]'
+                    : 'border-[rgba(28,27,25,0.2)] bg-white/60 text-[#1c1b19] hover:border-[#141518] hover:bg-white',
+                )}
+              >
+                {expanded === featured.slug ? 'Hide Details' : 'View Details'}
+                {expanded === featured.slug ? (
+                  <ChevronUp className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="size-3.5" aria-hidden="true" />
+                )}
+              </button>
               {featured.repoUrl ? (
                 <a href={featured.repoUrl} target="_blank" rel="noreferrer" className={ctaOutline} data-action="github">
                   View on GitHub <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </a>
               ) : null}
-              <Link href={goToCaseStudy(featured.slug)} className="inline-flex h-10 items-center gap-1.5 px-2 text-[13px] font-semibold text-[#1c1b19] underline decoration-[#c9a97f] decoration-2 underline-offset-[6px] transition-colors hover:text-[#8a6a45]" data-action="details">
+              <Link href={`/projects/${featured.slug}`} className="inline-flex h-10 items-center gap-1.5 px-2 text-[13px] font-semibold text-[#1c1b19] underline decoration-[#c9a97f] decoration-2 underline-offset-[6px] transition-colors hover:text-[#8a6a45]" data-action="case-study">
                 Read Case Study <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
@@ -368,6 +449,10 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
             </ul>
           </div>
         </article>
+        {expanded === featured.slug ? (
+          <ProjectInlineDetail project={featured} onClose={() => setExpanded(null)} hideScreenshots className="mt-5" />
+        ) : null}
+        </Fragment>
       ) : null}
 
       {/* Catalogue grid */}
@@ -385,16 +470,18 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
             </p>
           </div>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3" data-project-grid>
+          <div className="mt-6 grid grid-flow-row-dense gap-5 sm:grid-cols-2 xl:grid-cols-3" data-project-grid>
             {gridItems.map((p) => {
               const thumb = p.shots[0];
+              const open = expanded === p.slug;
               return (
+                <Fragment key={p.slug}>
                 <article
-                  key={p.slug}
+                  id={p.slug}
                   data-project-card={p.slug}
-                  className="group flex flex-col overflow-hidden rounded-[22px] border border-[rgba(28,27,25,0.1)] bg-white shadow-[0_24px_60px_-46px_rgba(40,32,20,0.4)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(162,126,85,0.45)] hover:shadow-[0_32px_70px_-40px_rgba(40,32,20,0.45)]"
+                  className="group flex scroll-mt-28 flex-col overflow-hidden rounded-[22px] border border-[rgba(28,27,25,0.1)] bg-white shadow-[0_24px_60px_-46px_rgba(40,32,20,0.4)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(162,126,85,0.45)] hover:shadow-[0_32px_70px_-40px_rgba(40,32,20,0.45)]"
                 >
-                  <Link href={goToCaseStudy(p.slug)} className="relative block aspect-[16/10] overflow-hidden bg-[#f1ede4]" aria-label={`Open case study: ${p.title}`} tabIndex={-1}>
+                  <Link href={`/projects/${p.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-[#f1ede4]" aria-label={`Open case study: ${p.title}`} tabIndex={-1}>
                     {thumb ? (
                       <Image
                         src={thumb.url}
@@ -436,9 +523,22 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
                           Live Demo <ArrowRight className="size-3.5" aria-hidden="true" />
                         </a>
                       ) : null}
-                      <Link href={goToCaseStudy(p.slug)} className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[rgba(28,27,25,0.16)] px-3.5 text-[12.5px] font-semibold text-[#1c1b19] transition-colors hover:border-[#141518] hover:bg-[#141518] hover:text-[#f7f4ee]" data-action="details">
-                        View Details <ArrowRight className="size-3.5" aria-hidden="true" />
-                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => toggleDetails(p.slug)}
+                        aria-expanded={open}
+                        aria-controls={open ? `details-${p.slug}` : undefined}
+                        data-action="details"
+                        className={cn(
+                          'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors',
+                          open
+                            ? 'border-[#141518] bg-[#141518] text-[#f7f4ee]'
+                            : 'border-[rgba(28,27,25,0.16)] text-[#1c1b19] hover:border-[#141518] hover:bg-[#141518] hover:text-[#f7f4ee]',
+                        )}
+                      >
+                        {open ? 'Hide Details' : 'View Details'}
+                        {open ? <ChevronUp className="size-3.5" aria-hidden="true" /> : <ChevronDown className="size-3.5" aria-hidden="true" />}
+                      </button>
                       {p.repoUrl ? (
                         <a href={p.repoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4a473f] transition-colors hover:text-[#141518]" data-action="github">
                           GitHub <ArrowUpRight className="size-3.5" aria-hidden="true" />
@@ -447,6 +547,10 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
                     </div>
                   </div>
                 </article>
+                {open ? (
+                  <ProjectInlineDetail project={p} onClose={() => setExpanded(null)} className="sm:col-span-2 xl:col-span-3" />
+                ) : null}
+                </Fragment>
               );
             })}
           </div>
