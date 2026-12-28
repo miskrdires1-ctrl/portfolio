@@ -13,7 +13,7 @@ export async function getPublishedProjects() {
     where: { published: true },
     orderBy: [{ featured: 'desc' }, { sortOrder: 'asc' }, { title: 'asc' }],
     include: {
-      screenshots: { orderBy: { sortOrder: 'asc' }, take: 1, include: { media: { select: { id: true, mimeType: true } } } },
+      screenshots: { orderBy: { sortOrder: 'asc' }, take: 6, include: { media: { select: { id: true, mimeType: true } } } },
       _count: { select: { apkReleases: { where: { hidden: false } } } },
     },
   });
@@ -22,7 +22,14 @@ export async function getPublishedProjects() {
 
   return rows.map((p) => {
     const repo = p.githubRepo ? repoMap.get(p.githubRepo) : undefined;
-    const firstShot = p.screenshots[0];
+    const shots = p.screenshots
+      .map((s) => ({
+        id: s.id,
+        url: s.media ? `/api/media/${s.media.id}` : (s.externalUrl ?? ''),
+        caption: s.caption,
+      }))
+      .filter((s) => s.url);
+    const firstShot = shots[0];
     const card: ProjectCardData & {
       description: string;
       role: string | null;
@@ -50,8 +57,9 @@ export async function getPublishedProjects() {
       techStack: p.techStack,
       language: repo?.language ?? null,
       pushedAt: repo?.pushedAt ?? null,
-      screenshotUrl: firstShot?.media ? `/api/media/${firstShot.media.id}` : (firstShot?.externalUrl ?? null),
+      screenshotUrl: firstShot?.url ?? null,
       screenshotCaption: firstShot?.caption ?? null,
+      shots,
       apkCount: p._count.apkReleases,
       description: p.description,
       role: p.role,

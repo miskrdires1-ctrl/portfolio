@@ -22,6 +22,7 @@ export type ProjectCardData = {
   pushedAt?: Date | string | null;
   screenshotUrl?: string | null;
   apkCount?: number;
+  shots?: { id: string; url: string; caption: string | null }[];
 };
 
 export function StatusBadge({ status }: { status: string }) {

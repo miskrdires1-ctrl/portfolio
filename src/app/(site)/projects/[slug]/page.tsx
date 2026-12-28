@@ -4,10 +4,14 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Download, GitFork, Star } from 'lucide-react';
 import { buttonClass } from '@/components/ui/button';
+import { ArchitectureDiagram } from '@/components/site/architecture-diagram';
 import { ScreenshotGallery, type GalleryShot } from '@/components/site/screenshot-gallery';
 import { ApkLibrary, type ApkRow } from '@/components/site/apk-library';
 import { StatusBadge } from '@/components/site/project-card';
 import { getProjectBySlug, getPublishedProjects } from '@/lib/queries';
+import { PROJECT_META } from '@/lib/project-catalog';
+import { getProjectArchitecture } from '@/lib/architecture';
+import { FLOW_TYPE_META, LAYER_META, nodeLayer, type ArchLayer } from '@/lib/architecture/types';
 import { absoluteUrl, ogImage } from '@/lib/site';
 import { formatDate, languageColor, relativeTime } from '@/lib/utils';
 
@@ -49,11 +53,16 @@ function SectionTitle({ children, id }: { children: React.ReactNode; id?: string
   );
 }
 
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-site-accent-2">{children}</p>;
+}
+
 export default async function ProjectDetailPage({ params }: Props) {
   const { slug } = await params;
   const data = await getProjectBySlug(slug);
   if (!data) notFound();
   const { project, repo, languageEntries } = data;
+  const catalogMeta = PROJECT_META[project.slug] ?? null;
 
   const shots: GalleryShot[] = project.screenshots
     .map((s) => ({
@@ -100,6 +109,20 @@ export default async function ProjectDetailPage({ params }: Props) {
   const tunnelNote = project.liveUrl && !liveUrl ? project.liveNote : null;
   const infra = project.techStack.filter((t) => INFRA_RE.test(t));
 
+  const stack = catalogMeta?.stack && catalogMeta.stack.length > 0 ? catalogMeta.stack : project.techStack;
+  const architecture = getProjectArchitecture(project.slug, {
+    title: project.title,
+    techStack: stack,
+    architecture: project.architecture,
+  });
+  const nodeLabels = new Map(architecture.nodes.map((n) => [n.id, n.label]));
+  const layersPresent = Array.from(new Set(architecture.nodes.map(nodeLayer))) as ArchLayer[];
+  const problem = catalogMeta?.problem ?? null;
+  const approach = catalogMeta?.approach ?? null;
+  const contribution = catalogMeta?.contribution ?? null;
+  const decisions = catalogMeta?.decisions ?? [];
+  const archNotes = architecture.notes ?? [];
+
   const all = await getPublishedProjects();
   const idx = all.findIndex((p) => p.slug === project.slug);
   const next = idx >= 0 ? all[(idx + 1) % all.length] : null;
@@ -118,17 +141,19 @@ export default async function ProjectDetailPage({ params }: Props) {
   };
 
   return (
-    <>
+    <div className="pf-ivory min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-92px)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <article>
         <header className="relative overflow-hidden border-b border-site-line">
           <div className="site-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
           <div className="relative mx-auto max-w-[1240px] px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10">
-            <nav aria-label="Breadcrumb">
-              <Link href="/projects" className="inline-flex items-center gap-2 text-[13px] font-medium text-site-ink2 transition-colors hover:text-site-ink">
+            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium">
+              <Link href="/projects" className="inline-flex items-center gap-2 text-site-ink2 transition-colors hover:text-site-ink">
                 <ArrowLeft className="size-3.5" aria-hidden="true" /> All case studies
               </Link>
+              <span className="text-site-muted" aria-hidden="true">/</span>
+              <span className="text-site-muted">{project.title}</span>
             </nav>
 
             <div className="mt-8 grid gap-8 lg:grid-cols-12">
@@ -150,12 +175,12 @@ export default async function ProjectDetailPage({ params }: Props) {
 
                 <div className="mt-8 flex flex-wrap items-center gap-3">
                   {liveUrl ? (
-                    <a href={liveUrl} target="_blank" rel="noreferrer" className={buttonClass('accent', 'lg', 'h-12 px-6 text-[14.5px]')}>
+                    <a href={liveUrl} target="_blank" rel="noreferrer" className={buttonClass('accent', 'lg', 'h-12 px-6 text-[14.5px]')} data-action="live">
                       {project.liveLabel || 'Open live app'} <ArrowUpRight className="size-4" />
                     </a>
                   ) : null}
                   {repoUrl ? (
-                    <a href={repoUrl} target="_blank" rel="noreferrer" className={buttonClass('accentOutline', 'lg', 'h-12 px-6 text-[14.5px]')}>
+                    <a href={repoUrl} target="_blank" rel="noreferrer" className={buttonClass('accentOutline', 'lg', 'h-12 px-6 text-[14.5px]')} data-action="github">
                       Source on GitHub <ArrowUpRight className="size-4" />
                     </a>
                   ) : null}
@@ -237,6 +262,41 @@ export default async function ProjectDetailPage({ params }: Props) {
           </dl>
         </div>
 
+        {/* Interactive architecture + workflow */}
+        <section id="architecture" className="scroll-mt-24 border-b border-site-line">
+          <div className="mx-auto max-w-[1240px] px-4 py-12 sm:px-6 sm:py-14">
+            <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
+              <div className="max-w-[64ch]">
+                <Eyebrow>Architecture</Eyebrow>
+                <h2 className="hero-serif mt-2 text-[30px] leading-[1.08] text-site-ink sm:text-[38px]">{architecture.title}</h2>
+                <p className="mt-3 text-[15.5px] leading-[1.7] text-site-ink2">{architecture.summary}</p>
+              </div>
+              <ul className="flex flex-wrap gap-2" aria-label="Component layers in this diagram">
+                {layersPresent.map((layer) => (
+                  <li key={layer} className={`arch-layer-badge arch-layer-${layer}`} title={LAYER_META[layer].description}>
+                    {LAYER_META[layer].label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-7" data-detail-diagram>
+              <ArchitectureDiagram data={architecture} hideNotes />
+            </div>
+
+            {archNotes.length > 0 ? (
+              <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                {archNotes.map((note, i) => (
+                  <li key={i} className="flex items-start gap-2.5 rounded-lg border border-site-line2 bg-site-panel2 px-3.5 py-2.5 text-[13px] leading-relaxed text-site-ink2">
+                    <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-site-accent" aria-hidden="true" />
+                    {note}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </section>
+
         <div className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-6">
           <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
             {/* Main column */}
@@ -260,9 +320,29 @@ export default async function ProjectDetailPage({ params }: Props) {
                 </div>
               </section>
 
+              {problem || approach ? (
+                <section aria-labelledby="problem-solution">
+                  <SectionTitle id="problem-solution">Problem &amp; solution</SectionTitle>
+                  <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                    {problem ? (
+                      <div className="rounded-xl border border-site-line bg-site-panel p-5">
+                        <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-site-accent-2">The problem</p>
+                        <p className="mt-2.5 text-[14.5px] leading-[1.7] text-site-ink2">{problem}</p>
+                      </div>
+                    ) : null}
+                    {approach ? (
+                      <div className="rounded-xl border border-site-line bg-site-panel p-5">
+                        <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-site-accent-2">The approach</p>
+                        <p className="mt-2.5 text-[14.5px] leading-[1.7] text-site-ink2">{approach}</p>
+                      </div>
+                    ) : null}
+                  </div>
+                </section>
+              ) : null}
+
               {project.features.length > 0 ? (
                 <section aria-labelledby="built">
-                  <SectionTitle id="built">What I built</SectionTitle>
+                  <SectionTitle id="built">Main features</SectionTitle>
                   <ul className="mt-6 border-t border-site-line">
                     {project.features.map((f, i) => (
                       <li key={i} className="flex items-start gap-5 border-b border-site-line2 py-4">
@@ -274,12 +354,82 @@ export default async function ProjectDetailPage({ params }: Props) {
                 </section>
               ) : null}
 
-              {project.architecture.length > 0 ? (
-                <section aria-labelledby="architecture">
-                  <SectionTitle id="architecture">System architecture</SectionTitle>
+              {contribution ? (
+                <section aria-labelledby="contribution">
+                  <SectionTitle id="contribution">My role &amp; contributions</SectionTitle>
+                  <div className="mt-6 rounded-xl border border-site-line border-l-2 border-l-[#c9a97f] bg-site-panel p-5 sm:p-6">
+                    {project.role ? (
+                      <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-site-muted">Role · {project.role}</p>
+                    ) : null}
+                    <p className="mt-2.5 max-w-[64ch] text-[15.5px] leading-[1.7] text-site-ink2">{contribution}</p>
+                  </div>
+                </section>
+              ) : null}
+
+              {architecture.flows.length > 0 ? (
+                <section aria-labelledby="workflow">
+                  <SectionTitle id="workflow">System workflow</SectionTitle>
                   <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-site-muted">
-                    How the parts of the system fit together, from the top-level entry points down to storage and delivery.
+                    Each operational flow step by step — the same flows that animate in the diagram above. Open the diagram to play any of them on the map.
                   </p>
+                  <div className="mt-6 grid gap-4" data-workflow>
+                    {architecture.flows.map((flow, fi) => {
+                      const meta = FLOW_TYPE_META[flow.type];
+                      return (
+                        <article key={flow.id} className="rounded-xl border border-site-line bg-site-panel p-5" data-workflow-flow={flow.id}>
+                          <header className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                            <span className="font-mono text-[11px] font-semibold text-site-accent">{String(fi + 1).padStart(2, '0')}</span>
+                            <h3 className="site-heading text-[19px] leading-tight text-site-ink">{flow.name}</h3>
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-site-line px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-site-ink2">
+                              <span className="size-1.5 rounded-full" style={{ background: meta.color }} aria-hidden="true" />
+                              {meta.label}
+                            </span>
+                            <span className="ml-auto font-mono text-[11px] text-site-muted">{flow.steps.length} steps</span>
+                          </header>
+                          <p className="mt-2 text-[14px] leading-relaxed text-site-ink2">{flow.summary}</p>
+                          <ol className="mt-4 space-y-3">
+                            {flow.steps.map((s, si) => (
+                              <li key={si} className="flex gap-3">
+                                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border border-site-line font-mono text-[10px] font-semibold text-site-ink2">{si + 1}</span>
+                                <div className="min-w-0">
+                                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-semibold text-site-ink">
+                                    {s.title}
+                                    {nodeLabels.get(s.node) ? (
+                                      <span className="rounded-full bg-site-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-site-accent-2">{nodeLabels.get(s.node)}</span>
+                                    ) : null}
+                                  </p>
+                                  <p className="mt-0.5 text-[13.5px] leading-[1.65] text-site-ink2">{s.detail}</p>
+                                </div>
+                              </li>
+                            ))}
+                          </ol>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ) : null}
+
+              {decisions.length > 0 ? (
+                <section aria-labelledby="challenges">
+                  <SectionTitle id="challenges">Challenges &amp; engineering decisions</SectionTitle>
+                  <ul className="mt-6 grid gap-4">
+                    {decisions.map((d, i) => (
+                      <li key={i} className="rounded-xl border border-site-line bg-site-panel p-5">
+                        <p className="flex items-start gap-3 text-[15.5px] font-semibold leading-snug text-site-ink">
+                          <span className="mt-0.5 font-mono text-[11.5px] font-medium text-site-accent">{String(i + 1).padStart(2, '0')}</span>
+                          {d.title}
+                        </p>
+                        <p className="mt-2 pl-[2.05rem] text-[14.5px] leading-[1.7] text-site-ink2">{d.detail}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
+              {project.architecture.length > 0 ? (
+                <section aria-labelledby="architecture-notes">
+                  <SectionTitle id="architecture-notes">Architecture notes</SectionTitle>
                   <ol className="mt-7">
                     {project.architecture.map((step, i) => (
                       <li key={i}>
@@ -296,7 +446,7 @@ export default async function ProjectDetailPage({ params }: Props) {
 
               {infra.length > 0 || liveUrl ? (
                 <section aria-labelledby="deployment">
-                  <SectionTitle id="deployment">Deployment</SectionTitle>
+                  <SectionTitle id="deployment">Live demo &amp; deployment</SectionTitle>
                   <p className="mt-4 max-w-[64ch] text-[15.5px] leading-[1.7] text-site-ink2">
                     {liveUrl ? (
                       <>
@@ -346,15 +496,15 @@ export default async function ProjectDetailPage({ params }: Props) {
             {/* Aside */}
             <aside className="space-y-10 lg:col-span-4">
               <div className="glass-panel rounded-lg p-5">
-                <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">Access</h2>
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">Live demo &amp; source</h2>
                 <div className="mt-4 grid gap-2">
                   {liveUrl ? (
-                    <a href={liveUrl} target="_blank" rel="noreferrer" className={buttonClass('accent', 'default', 'w-full')}>
+                    <a href={liveUrl} target="_blank" rel="noreferrer" className={buttonClass('accent', 'default', 'w-full')} data-action="live">
                       {project.liveLabel || 'Open live app'} <ArrowUpRight className="size-4" />
                     </a>
                   ) : null}
                   {repoUrl ? (
-                    <a href={repoUrl} target="_blank" rel="noreferrer" className={buttonClass('panel', 'default', 'w-full')}>
+                    <a href={repoUrl} target="_blank" rel="noreferrer" className={buttonClass('panel', 'default', 'w-full')} data-action="github">
                       Source on GitHub <ArrowUpRight className="size-4" />
                     </a>
                   ) : null}
@@ -368,13 +518,13 @@ export default async function ProjectDetailPage({ params }: Props) {
                 {tunnelNote ? <p className="mt-4 text-[12.5px] leading-relaxed text-site-muted">{tunnelNote}</p> : null}
               </div>
 
-              {project.techStack.length > 0 ? (
+              {stack.length > 0 ? (
                 <div>
                   <h2 className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">
                     Stack
                   </h2>
                   <ul className="mt-4 border-t border-site-line">
-                    {project.techStack.map((t) => (
+                    {stack.map((t) => (
                       <li key={t} className="flex items-center justify-between gap-3 border-b border-site-line2 py-2.5 font-mono text-[12.5px] text-site-ink2">
                         {t}
                       </li>
@@ -399,6 +549,20 @@ export default async function ProjectDetailPage({ params }: Props) {
                       </ul>
                     </div>
                   ) : null}
+                </div>
+              ) : null}
+
+              {layersPresent.length > 0 ? (
+                <div className="border-t border-site-line pt-6">
+                  <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">How to read the diagram</h2>
+                  <ul className="mt-3 grid gap-2.5 text-[13px] leading-relaxed text-site-ink2">
+                    {layersPresent.map((layer) => (
+                      <li key={layer} className="flex items-start gap-2.5">
+                        <span className={`arch-layer-badge arch-layer-${layer} mt-0.5 shrink-0`}>{LAYER_META[layer].short}</span>
+                        <span>{LAYER_META[layer].description}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ) : null}
 
@@ -444,6 +608,6 @@ export default async function ProjectDetailPage({ params }: Props) {
           ) : null}
         </div>
       </article>
-    </>
+    </div>
   );
 }

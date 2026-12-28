@@ -1,0 +1,328 @@
+import type { ProjectArchitecture } from './types';
+
+// Grounded in the Android QR-attendance app source (Kotlin/Compose, Room schema v10) and the
+// StudentBridge roster / attendance endpoints it is wired to.
+export const schoolApksArchitecture: ProjectArchitecture = {
+  title: 'YMS Academy Campus App — offline-first QR attendance',
+  summary:
+    'The campus app registers students on the device, generates each student’s QR ID, scans QR cards at the gate against an on-device Room database, and syncs students, photos and attendance events with the school’s StudentBridge deployment on Cloudflare Pages.',
+  nodes: [
+    {
+      id: 'gate',
+      label: 'Gate operator',
+      short: 'Gate Operator',
+      kind: 'actor',
+      col: 0,
+      row: 1,
+      responsibility: 'School staff member at the campus gate scanning students’ QR cards at arrival and departure.',
+      tech: ['Campus staff'],
+      inputs: ['Student QR ID card'],
+      outputs: ['Scan action at arrival or departure'],
+    },
+    {
+      id: 'reg',
+      label: 'Student registration',
+      short: 'Registration',
+      kind: 'interface',
+      col: 1,
+      row: 0,
+      responsibility:
+        'On-device registration: capture a student’s details, grade and section and photo, issue the QR ID and save the record locally. New and edited students are pushed to StudentBridge on the next sync.',
+      tech: ['Kotlin', 'Jetpack Compose'],
+      inputs: ['Student details, grade & section', 'Student photo'],
+      outputs: ['New / edited student records', 'QR ID request'],
+    },
+    {
+      id: 'scan',
+      label: 'QR scanning & attendance',
+      short: 'QR Scan & Attendance',
+      kind: 'interface',
+      col: 1,
+      row: 1,
+      responsibility:
+        'Camera QR scanner for the gate: ARRIVAL / DEPARTURE, late detection against the school start time plus grace, blocking a second scan already recorded at another gate, and a result dialog with photo, name, grade and section.',
+      tech: ['Kotlin', 'Jetpack Compose', 'Camera QR scanner'],
+      inputs: ['Scanned QR payload', 'Local student record and presence state'],
+      outputs: ['Attendance record', 'Live scan result'],
+    },
+    {
+      id: 'history',
+      label: 'Attendance history & reports',
+      short: 'History & Reports',
+      kind: 'interface',
+      col: 1,
+      row: 2,
+      responsibility:
+        'Attendance history per student and the Reports & Analysis screen: Today / 7 / 30 days / This Month ranges, student-days attendance rate, per-day trend, per-level and per-section tables, late-comers list and CSV export.',
+      tech: ['Kotlin', 'Jetpack Compose', 'FileProvider CSV export'],
+      inputs: ['Attendance records by date range', 'School start time & late grace settings'],
+      outputs: ['Reports, charts and CSV export'],
+    },
+    {
+      id: 'qrgen',
+      label: 'QR ID generation',
+      short: 'QR ID Generation',
+      kind: 'service',
+      col: 2,
+      row: 0,
+      responsibility:
+        'Generates each student’s unique QR ID on the device — printed on the student ID card and read by the gate scanner.',
+      tech: ['Kotlin', 'QR code generation'],
+      inputs: ['Registered student record'],
+      outputs: ['Student QR code', 'ID card preview'],
+    },
+    {
+      id: 'room',
+      label: 'Room offline database',
+      short: 'Room Offline DB',
+      kind: 'database',
+      col: 2,
+      row: 1,
+      responsibility:
+        'On-device SQLite database (Room, schema v10): students and QR IDs, attendance records with pending-sync flags, and settings such as school start time and late grace. The app works fully offline and flushes pending rows when the network returns.',
+      tech: ['Room', 'SQLite', 'Kotlin Coroutines'],
+      inputs: ['Students, QR IDs, attendance records, settings'],
+      outputs: ['Roster queries', 'Attendance history', 'Queued sync rows'],
+    },
+    {
+      id: 'photos',
+      label: 'Student photo management',
+      short: 'Student Photos',
+      kind: 'storage',
+      col: 2,
+      row: 2,
+      responsibility:
+        'Captures and stores student photos on the device (compressed), serves photo previews in registration and the scan result dialog, and caches photos pulled from StudentBridge.',
+      tech: ['Android camera', 'Local file storage'],
+      inputs: ['Captured photo', 'Photos downloaded from StudentBridge'],
+      outputs: ['Photo files on the device', 'Photo previews'],
+    },
+    {
+      id: 'sync',
+      label: 'Cloud sync & multi-gate presence',
+      short: 'Cloud Sync',
+      kind: 'worker',
+      col: 3,
+      row: 1,
+      responsibility:
+        'Sync engine to StudentBridge: full roster pull on launch, two-way student push (POST / PATCH / DELETE with tombstones), unsynced attendance event flush, 15-second cross-gate presence polling that feeds the scan screen, and the device heartbeat. A process-wide Mutex serialises launch, background and manual syncs.',
+      tech: ['WorkManager', 'Mutex-serialised sync loop', '15s presence polling', 'Device heartbeat'],
+      inputs: ['Queued attendance events', 'Student changes', 'Roster and presence responses'],
+      outputs: ['Synced attendance events', 'Updated roster & photos', 'Presence + heartbeat data'],
+    },
+    {
+      id: 'cloud',
+      label: 'StudentBridge roster API',
+      short: 'StudentBridge API',
+      kind: 'external',
+      layer: 'external',
+      col: 4,
+      row: 1,
+      responsibility:
+        'The school’s StudentBridge deployment on Cloudflare Pages with an Edge Worker: serves the live student roster JSON (exact school filter), accepts attendance events (a unique school + date + student + event index means the first gate’s scan wins) and returns attendance snapshot deltas for the other gates.',
+      tech: ['Cloudflare Pages', 'Edge Worker', 'Roster & attendance endpoints'],
+      inputs: ['Roster pull requests', 'Attendance event pushes', 'Heartbeats'],
+      outputs: ['Live roster JSON', 'Snapshot deltas (since=lastTs)', 'Student photos'],
+    },
+  ],
+  edges: [
+    { id: 'e-gate-scan', from: 'gate', to: 'scan', type: 'request', label: 'scan student QR' },
+    { id: 'e-scan-room-read', from: 'scan', to: 'room', type: 'db-read', label: 'verify QR against local roster' },
+    { id: 'e-room-scan', from: 'room', to: 'scan', type: 'response', label: 'student record + presence' },
+    { id: 'e-scan-room-write', from: 'scan', to: 'room', type: 'db-write', label: 'attendance record (pending sync)' },
+    { id: 'e-reg-qrgen', from: 'reg', to: 'qrgen', type: 'request', label: 'issue QR ID' },
+    { id: 'e-qrgen-reg', from: 'qrgen', to: 'reg', type: 'response', label: 'QR code + ID card' },
+    { id: 'e-qrgen-room', from: 'qrgen', to: 'room', type: 'db-write', label: 'student + QR ID' },
+    { id: 'e-reg-photos', from: 'reg', to: 'photos', type: 'file-upload', label: 'capture student photo' },
+    { id: 'e-photos-reg', from: 'photos', to: 'reg', type: 'file-download', label: 'photo preview' },
+    { id: 'e-history-room', from: 'history', to: 'room', type: 'db-read', label: 'attendance history by date range' },
+    { id: 'e-room-history', from: 'room', to: 'history', type: 'response', label: 'attendance records' },
+    { id: 'e-sync-room-read', from: 'sync', to: 'room', type: 'db-read', label: 'unsynced attendance + roster' },
+    { id: 'e-room-sync', from: 'room', to: 'sync', type: 'response', label: 'queued rows' },
+    { id: 'e-sync-room-write', from: 'sync', to: 'room', type: 'db-write', label: 'upsert roster · mark synced' },
+    { id: 'e-sync-cloud', from: 'sync', to: 'cloud', type: 'request', label: 'push events · heartbeat · pull roster' },
+    { id: 'e-cloud-sync', from: 'cloud', to: 'sync', type: 'response', label: 'roster JSON + snapshot delta' },
+    { id: 'e-cloud-sync-photos', from: 'cloud', to: 'sync', type: 'file-download', label: 'student photos' },
+    { id: 'e-sync-photos', from: 'sync', to: 'photos', type: 'file-upload', label: 'cache photo on device' },
+  ],
+  flows: [
+    {
+      id: 'scan',
+      name: 'Gate scan → attendance record → live presence',
+      summary: 'Offline scan against Room, queued event flushed to StudentBridge, delta pulled back for the other gates.',
+      type: 'request',
+      steps: [
+        {
+          node: 'gate',
+          title: 'Student presents the QR card',
+          detail: 'The operator scans the student’s QR ID at the arrival or departure gate.',
+        },
+        {
+          node: 'scan',
+          edge: 'e-gate-scan',
+          title: 'QR decoded',
+          detail:
+            'The scanner decodes the QR and decides ARRIVAL or DEPARTURE; arrivals after the school start time plus grace count as late.',
+        },
+        {
+          node: 'room',
+          edge: 'e-scan-room-read',
+          title: 'Verified offline',
+          detail: 'The student is looked up in the on-device Room database and checked against attendance already recorded at any gate today.',
+        },
+        {
+          node: 'scan',
+          edge: 'e-room-scan',
+          title: 'Result shown',
+          detail:
+            'The result dialog shows photo, name, grade and section. If another gate already recorded the student, the scan is blocked with “Already attended” and the gate name.',
+        },
+        {
+          node: 'room',
+          edge: 'e-scan-room-write',
+          title: 'Record stored',
+          detail: 'The attendance row is written to Room with a pending-sync flag, so the scan works with no network at all.',
+        },
+        {
+          node: 'sync',
+          edge: 'e-room-sync',
+          title: 'Queued event picked up',
+          detail: 'The 15-second sync loop reads pending attendance rows and flushes them even if the app is backgrounded.',
+        },
+        {
+          node: 'cloud',
+          edge: 'e-sync-cloud',
+          title: 'Event pushed',
+          detail:
+            'POST /api/sync/events sends the row to the school’s StudentBridge worker; a unique school + date + student + event index means the first gate’s scan wins.',
+        },
+        {
+          node: 'sync',
+          edge: 'e-cloud-sync',
+          title: 'Snapshot delta pulled',
+          detail: 'The app polls the attendance snapshot with since=lastTs and receives only the new rows from the other gates.',
+        },
+        {
+          node: 'room',
+          edge: 'e-sync-room-write',
+          title: 'Local state updated',
+          detail: 'Synced rows are marked and the other gates’ events are applied, so every gate sees the same live presence.',
+        },
+      ],
+    },
+    {
+      id: 'registration',
+      name: 'Student registration → photo → QR ID',
+      summary: 'Register a student on the device, capture the photo and issue the QR ID.',
+      type: 'file-upload',
+      steps: [
+        { node: 'reg', title: 'Open registration', detail: 'The operator opens the registration form on the device.' },
+        {
+          node: 'photos',
+          edge: 'e-reg-photos',
+          title: 'Photo captured',
+          detail: 'The student’s photo is captured with the device camera and stored compressed on the device.',
+        },
+        {
+          node: 'reg',
+          edge: 'e-photos-reg',
+          title: 'Photo preview',
+          detail: 'The photo is shown in the form and bound to the student record.',
+        },
+        {
+          node: 'qrgen',
+          edge: 'e-reg-qrgen',
+          title: 'QR ID generated',
+          detail: 'A unique QR ID is generated for the student for the printed ID card and the gate scanner.',
+        },
+        {
+          node: 'room',
+          edge: 'e-qrgen-room',
+          title: 'Student saved',
+          detail: 'The student, QR ID and photo path are saved in Room; the record appears in the roster immediately.',
+        },
+        {
+          node: 'reg',
+          edge: 'e-qrgen-reg',
+          title: 'QR code + ID card',
+          detail: 'The QR code and ID card preview are returned to the registration screen; the new student is pushed to StudentBridge on the next sync.',
+        },
+      ],
+    },
+    {
+      id: 'roster-sync',
+      name: 'Roster & photo sync',
+      summary: 'Full roster pull, archive-not-delete reconciliation and photo caching.',
+      type: 'sync',
+      steps: [
+        {
+          node: 'sync',
+          title: 'Sync tick',
+          detail: 'App launch, WorkManager or a manual sync runs; a process-wide Mutex serialises all sync work.',
+        },
+        {
+          node: 'cloud',
+          edge: 'e-sync-cloud',
+          title: 'Roster requested',
+          detail: 'The app requests the school’s live roster, stopping at total / totalPages.',
+        },
+        {
+          node: 'sync',
+          edge: 'e-cloud-sync',
+          title: 'Roster JSON received',
+          detail: 'The school’s student list arrives from StudentBridge.',
+        },
+        {
+          node: 'room',
+          edge: 'e-sync-room-write',
+          title: 'Every row upserted first',
+          detail:
+            'All students are upserted before any photo download; students the system no longer lists are archived, not deleted, so attendance history survives.',
+        },
+        {
+          node: 'sync',
+          edge: 'e-cloud-sync-photos',
+          title: 'Photos downloaded',
+          detail: 'Student photos are fetched from StudentBridge for the roster.',
+        },
+        {
+          node: 'photos',
+          edge: 'e-sync-photos',
+          title: 'Photos cached',
+          detail: 'Photos are cached on the device so the scan result dialog and reports work offline.',
+        },
+      ],
+    },
+    {
+      id: 'history',
+      name: 'Attendance history & reports',
+      summary: 'Reads attendance from Room for date ranges and exports CSV.',
+      type: 'db-read',
+      steps: [
+        { node: 'history', title: 'Open history or reports', detail: 'The operator opens a student’s history or the Reports & Analysis screen.' },
+        {
+          node: 'room',
+          edge: 'e-history-room',
+          title: 'Records queried',
+          detail: 'Attendance records are read from Room for the chosen range (Today / 7 / 30 days / This Month).',
+        },
+        {
+          node: 'history',
+          edge: 'e-room-history',
+          title: 'Reports rendered',
+          detail:
+            'Student-days attendance rate, per-day trend, per-level and per-section tables and the late-comers list are computed and displayed.',
+        },
+        {
+          node: 'history',
+          title: 'CSV export',
+          detail: 'The report can be exported as CSV through the Android FileProvider.',
+        },
+      ],
+    },
+  ],
+  notes: [
+    'Each campus gets its own signed APK flavor locked to its school, so multiple schools install side by side with separate package names.',
+    'Scanning, registration, history and reports all run fully offline against the on-device Room database; the network is only needed to sync with StudentBridge.',
+  ],
+};

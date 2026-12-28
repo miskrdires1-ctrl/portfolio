@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Playfair_Display, Poppins } from 'next/font/google';
 import './globals.css';
+import './pf.css';
 import { getSettings } from '@/lib/settings';
 import { siteUrl } from '@/lib/site';
 
