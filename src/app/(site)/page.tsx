@@ -14,8 +14,15 @@ import {
   type WorkIndexRow,
 } from '@/components/site/home-sections';
 import { buildAppCatalog } from '@/lib/apps';
-import { getCertificates, getExperienceItems, getPublicApkRows, getPublishedProjects } from '@/lib/queries';
-import { getSettings } from '@/lib/settings';
+import {
+  getCertificates,
+  getExperienceItems,
+  getPublicApkRows,
+  getPublishedProjects,
+  getSkillCategories,
+} from '@/lib/queries';
+import { cvHref, getSettings } from '@/lib/settings';
+import { buildTerminalData } from '@/lib/terminal';
 import { absoluteUrl, ogImage } from '@/lib/site';
 
 export const dynamic = 'force-dynamic';
@@ -73,11 +80,12 @@ const STACK_GROUPS: { name: string; items: { label: string; match: RegExp }[] }[
 
 export default async function HomePage() {
   const settings = await getSettings();
-  const [projects, experienceRows, certificates, apkRows] = await Promise.all([
+  const [projects, experienceRows, certificates, apkRows, skillCategories] = await Promise.all([
     getPublishedProjects(),
     getExperienceItems(),
     getCertificates(),
     getPublicApkRows(),
+    getSkillCategories(),
   ]);
 
   const withShots = projects.filter((p) => p.screenshotUrl);
@@ -106,16 +114,6 @@ export default async function HomePage() {
   const more: WorkIndexRow[] = projects
     .filter((p) => !selectedSlugs.has(p.slug))
     .map((p) => ({ slug: p.slug, title: p.title, category: p.category, year: p.year, techStack: p.techStack, status: p.status }));
-
-  const heroPreview = withShots[0]
-    ? {
-        slug: withShots[0].slug,
-        title: withShots[0].title,
-        category: withShots[0].category,
-        imageUrl: withShots[0].screenshotUrl as string,
-        caption: withShots[0].screenshotCaption,
-      }
-    : null;
 
   const stackEvidence = (regex: RegExp) => {
     const seen = new Set<string>();
@@ -178,6 +176,51 @@ export default async function HomePage() {
 
   const appCatalog = buildAppCatalog(apkRows);
 
+  const terminal = buildTerminalData({
+    settings,
+    projects: projects.map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      tagline: p.tagline,
+      summary: p.summary,
+      status: p.status,
+      year: p.year,
+      category: p.category,
+      role: p.role,
+      techStack: p.techStack,
+      features: p.features,
+      githubRepo: p.githubRepo,
+      repoUrl: p.repoUrl,
+      liveUrl: p.liveUrl,
+      liveLabel: p.liveLabel,
+      liveNote: p.liveNote,
+      featured: p.featured,
+    })),
+    experience: experienceRows.map((e) => ({
+      kind: e.kind,
+      role: e.role,
+      organization: e.organization,
+      startDate: e.startDate,
+      endDate: e.endDate,
+      summary: e.summary,
+      highlights: e.highlights,
+      url: e.url,
+    })),
+    skills: skillCategories.map((c) => ({ name: c.name, items: c.skills.map((s) => s.name) })),
+    certificates: {
+      total: certificates.length,
+      verified: verifiedCerts.length,
+      items: verifiedCerts.slice(0, 6).map((c) => ({
+        title: c.title,
+        issuer: c.issuer,
+        year: c.issuedAt ? c.issuedAt.slice(0, 4) : null,
+      })),
+    },
+    apps: appCatalog,
+    apkCount: apkRows.length,
+    cvHref: cvHref(settings),
+  });
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -213,13 +256,7 @@ export default async function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <Hero
-        roleTitle={settings.role_title}
-        tagline={settings.site_tagline}
-        location={settings.location}
-        availability={settings.availability}
-        preview={heroPreview}
-      />
+      <Hero roleTitle={settings.role_title} location={settings.location} terminal={terminal} />
       <SelectedWork works={works} more={more} />
       <StackLedger groups={stackGroups} />
       <JourneySplit independent={independent} employment={employment} compact />
