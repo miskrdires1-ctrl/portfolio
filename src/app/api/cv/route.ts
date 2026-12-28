@@ -184,7 +184,8 @@ export async function GET() {
 
       doc.end();
     });
-  } catch {
+  } catch (err) {
+    console.error('CV generation failed:', err);
     return NextResponse.json({ error: 'Unable to generate the CV right now.' }, { status: 503 });
   }
 

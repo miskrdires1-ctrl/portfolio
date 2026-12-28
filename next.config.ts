@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
   // <body> and hoisting it on the client, which intermittently raced hydration.
   htmlLimitedBots: /.*/,
   serverExternalPackages: ['@prisma/client', 'prisma', 'pdfkit'],
+  // pdfkit 0.21 loads its standard fonts and ICC profile through dynamic requires /
+  // fs paths that file tracing cannot see, so copy them into the CV function bundle.
+  outputFileTracingIncludes: {
+    '/api/cv': ['./node_modules/pdfkit/js/standard-fonts/**/*', './node_modules/pdfkit/js/data/**/*'],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: '90mb',

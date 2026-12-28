@@ -505,7 +505,57 @@ function hasProjectMention(data: TerminalData, q: string): TerminalProject | nul
       if (q.includes(alias)) return p;
     }
   }
+  const hints: [RegExp, string][] = [
+    [/\b(hotel management|hotel order|restaurant|hospitality|hotel erp)\b/, 'aurevia'],
+    [/\b(document (ai|intelligence|processing|extraction)|invoice|receipt|ocr)\b/, 'docintel'],
+    [/\b(silicon labs|onboarding checklist)\b/, 'silicon-labs-checklist'],
+    [/\b(prototype|prototypes|hotelorder|robusta)\b/, 'aurevia-prototypes'],
+    [/\b(earlier deployment|previous version|old student bridge|snapshot)\b/, 'my-projects'],
+    [/\b(qr attendance|attendance app|attendance system|school apps?|school apks?)\b/, 'school-apks'],
+    [/\bschool link\b/, 'schoollink-admin'],
+    [/\b(nexora)\b/, 'nexora'],
+  ];
+  for (const [re, slug] of hints) {
+    if (re.test(q)) {
+      const p = data.projects.find((x) => x.slug === slug);
+      if (p) return p;
+    }
+  }
   return null;
+}
+
+function findAppMention(data: TerminalData, q: string): TerminalApp | null {
+  for (const a of data.apps) {
+    const cands = [a.name.toLowerCase(), a.slug.replace(/-/g, ' '), a.slug, ...a.packages.map((p) => p.toLowerCase())];
+    for (const c of cands) {
+      if (c.length >= 4 && q.includes(c)) return a;
+    }
+  }
+  return null;
+}
+
+function appAnswer(data: TerminalData, app: TerminalApp): OutLine[] {
+  const out: OutLine[] = [{ tone: 'head', segs: [tx(`${app.name} — Android app`)] }];
+  out.push({ tone: 'default', segs: [tx(app.tagline)] });
+  for (const d of app.description) out.push(blank(), { tone: 'default', segs: [tx(d)] });
+  out.push(
+    blank(),
+    {
+      tone: 'muted',
+      segs: [
+        tx(
+          `Release line: ${app.buildCount} published build${app.buildCount === 1 ? '' : 's'} · latest ${app.latestVersion ?? '—'}${
+            app.latestDate ? ` (${formatDate(app.latestDate)})` : ''
+          }`,
+        ),
+      ],
+    },
+    blank(),
+  );
+  const chips: Seg[] = [{ t: 'chip', href: app.pageUrl, label: `Open ${app.name} app`, icon: 'open' }];
+  if (app.releasesUrl) chips.push({ t: 'chip', href: app.releasesUrl, label: 'GitHub release', icon: 'github' });
+  out.push({ tone: 'default', segs: chips });
+  return out;
 }
 
 function softwareAnswer(data: TerminalData): OutLine[] {
@@ -527,6 +577,55 @@ function featuredAnswer(data: TerminalData): OutLine[] {
     out.push({ tone: 'default', segs: projectChips(p) });
   }
   return out;
+}
+
+function topicTechAnswer(p: TerminalProject): OutLine[] {
+  const out: OutLine[] = [{ tone: 'head', segs: [tx(`${p.shortTitle} — technologies`)] }];
+  if (p.tech.length) out.push({ tone: 'default', segs: [tx(`  ${p.tech.join(' · ')}`)] });
+  else out.push({ tone: 'muted', segs: [tx('No technology list is published for this project.')] });
+  out.push(blank(), { tone: 'default', segs: [tx('More: '), cmd(p.command), tx(' '), ...projectChips(p)] });
+  return out;
+}
+
+function topicFeaturesAnswer(p: TerminalProject): OutLine[] {
+  const out: OutLine[] = [{ tone: 'head', segs: [tx(`${p.shortTitle} — what it does`)] }];
+  out.push({ tone: 'default', segs: [tx(p.tagline)] });
+  if (p.features.length) {
+    out.push(blank(), { tone: 'accent', segs: [tx('Main features')] });
+    for (const f of p.features.slice(0, 5)) out.push({ tone: 'default', segs: [tx(`  • ${f}`)] });
+  }
+  out.push(blank(), { tone: 'default', segs: [cmd(p.command), tx(`${p.tech.length ? ` · ${p.tech.slice(0, 6).join(', ')}` : ''} `), ...projectChips(p)] });
+  return out;
+}
+
+function topicLinksAnswer(p: TerminalProject): OutLine[] {
+  const out: OutLine[] = [{ tone: 'head', segs: [tx(`${p.shortTitle} — links`)] }];
+  if (p.liveUrl) {
+    out.push({ tone: 'ok', segs: [tx(`  Live: ${p.liveUrl}${p.liveNote ? ` — ${p.liveNote}` : ''}`)] });
+  } else {
+    out.push({ tone: 'muted', segs: [tx('  Live demo: no public live link is published for this project.')] });
+  }
+  out.push({ tone: 'default', segs: [tx(`  Repository: ${p.repoUrl ?? 'no public repository link'}`)] });
+  out.push({ tone: 'default', segs: [tx(`  Case study: ${p.caseUrl}`)] });
+  out.push(blank(), { tone: 'default', segs: projectChips(p) });
+  return out;
+}
+
+function topicRepoAnswer(p: TerminalProject): OutLine[] {
+  if (p.repoUrl) {
+    return [
+      { tone: 'head', segs: [tx(`${p.shortTitle} — repository`)] },
+      { tone: 'default', segs: [tx(`  `), { t: 'link', href: p.repoUrl, label: p.repoUrl }] },
+      blank(),
+      { tone: 'default', segs: projectChips(p) },
+    ];
+  }
+  return [
+    { tone: 'head', segs: [tx(`${p.shortTitle} — repository`)] },
+    { tone: 'muted', segs: [tx('  No public repository link is published for this project.')] },
+    blank(),
+    { tone: 'default', segs: projectChips(p) },
+  ];
 }
 
 function qrAnswer(data: TerminalData): OutLine[] {
@@ -612,78 +711,255 @@ function certificatesAnswer(data: TerminalData): OutLine[] {
   return out;
 }
 
+function locationAnswer(data: TerminalData): OutLine[] {
+  const p = data.profile;
+  return [
+    { tone: 'head', segs: [tx('Location')] },
+    { tone: 'default', segs: [tx(`  Based in ${p.location}.`)] },
+    blank(),
+    { tone: 'default', segs: [tx('Reach out: '), { t: 'link', href: `mailto:${p.email}`, label: p.email }, tx(' · '), cmd('contact')] },
+  ];
+}
+
+function availabilityAnswer(data: TerminalData): OutLine[] {
+  const p = data.profile;
+  const out: OutLine[] = [{ tone: 'head', segs: [tx('Availability')] }];
+  out.push(
+    p.availability
+      ? { tone: 'ok', segs: [tx(`  ${p.availability}`)] }
+      : { tone: 'muted', segs: [tx('  No availability note is published; contact Miskr to ask about timing.')] },
+  );
+  out.push(blank(), { tone: 'default', segs: [cmd('contact'), tx(' '), ...(p.email ? [{ t: 'link' as const, href: `mailto:${p.email}`, label: p.email }] : [])] });
+  return out;
+}
+
+function educationAnswer(data: TerminalData): OutLine[] {
+  const out: OutLine[] = [{ tone: 'head', segs: [tx('Education & credentials')] }];
+  out.push({ tone: 'muted', segs: [tx('No formal education records are published on this portfolio.')] });
+  if (data.certificates.total > 0) {
+    out.push(blank(), { tone: 'default', segs: [tx(`Published credentials are ${data.certificates.total} certificates (${data.certificates.verified} with public verification links):`)] });
+    for (const it of data.certificates.items.slice(0, 4)) {
+      out.push({ tone: 'default', segs: [tx(`  • ${it.title} — ${it.issuer}${it.year ? ` (${it.year})` : ''}`)] });
+    }
+  }
+  out.push(blank(), { tone: 'default', segs: [{ t: 'chip', href: '/certificates', label: 'Open certificate archive', icon: 'open' }] });
+  return out;
+}
+
+function liveAnswer(data: TerminalData): OutLine[] {
+  const live = data.projects.filter((p) => p.liveUrl);
+  const out: OutLine[] = [{ tone: 'head', segs: [tx(`Live deployments — ${live.length} of ${data.counts.projects} published projects`)] }];
+  for (const p of live) {
+    out.push({
+      tone: 'default',
+      segs: [cmd(p.command), tx(`  ${p.shortTitle} — `), { t: 'link', href: p.liveUrl as string, label: p.liveUrl as string }],
+    });
+  }
+  if (!live.length) out.push({ tone: 'muted', segs: [tx('No live deployment links are published right now.')] });
+  out.push(blank(), { tone: 'muted', segs: [tx('Live links open in a new tab. Case studies: '), cmd('projects')] });
+  return out;
+}
+
+function whyHireAnswer(data: TerminalData): OutLine[] {
+  const p = data.profile;
+  const c = data.counts;
+  const out: OutLine[] = [{ tone: 'head', segs: [tx(`Why work with ${p.name}`)] }];
+  out.push({ tone: 'default', segs: [tx(`  ${p.role} · ${p.location}${p.availability ? ` · ${p.availability}` : ''}`)] });
+  out.push(blank());
+  out.push({ tone: 'default', segs: [tx(`  • ${p.tagline}`)] });
+  out.push(
+    { tone: 'default', segs: [tx(`  • ${c.projects} published projects, ${c.live} with a live deployment — from database architecture to production deployment`)] },
+  );
+  out.push({ tone: 'default', segs: [tx(`  • ${c.apps} Android app lines and ${c.apks} published APK builds for schools and hospitality`)] });
+  out.push({ tone: 'default', segs: [tx(`  • ${c.certificates} certificates — ${data.certificates.verified} with a public verification link`)] });
+  if (data.skills.length) out.push({ tone: 'default', segs: [tx(`  • Stacks: ${data.skills.map((s) => s.name).join(' · ')}`)] });
+  out.push(blank(), { tone: 'default', segs: [{ t: 'chip', href: '/contact', label: 'Open contact page', icon: 'open' }] });
+  if (p.email) out.push({ tone: 'default', segs: [{ t: 'chip', href: `mailto:${p.email}`, label: 'Email me', icon: 'open' }] });
+  return out;
+}
+
+function pricingAnswer(data: TerminalData): OutLine[] {
+  return [
+    { tone: 'head', segs: [tx('Pricing')] },
+    { tone: 'muted', segs: [tx('  No rates or pricing are published on this portfolio.')] },
+    { tone: 'default', segs: [tx('  For a quote, reach out directly: '), cmd('contact')] },
+    blank(),
+    { tone: 'default', segs: [{ t: 'chip', href: '/contact', label: 'Open contact page', icon: 'open' }] },
+  ];
+}
+
+function githubAnswer(data: TerminalData): OutLine[] {
+  const p = data.profile;
+  const out: OutLine[] = [{ tone: 'head', segs: [tx('GitHub')] }];
+  if (p.githubUrl) out.push({ tone: 'default', segs: [tx('  '), { t: 'link', href: p.githubUrl, label: `github.com/${p.github}` }] });
+  const repos = data.projects.filter((x) => x.repoUrl);
+  if (repos.length) {
+    out.push(blank(), { tone: 'accent', segs: [tx('Repositories linked from the portfolio')] });
+    for (const pr of repos) out.push({ tone: 'default', segs: [cmd(pr.command), tx(`  ${pr.shortTitle} — ${pr.repoUrl}`)] });
+  }
+  out.push(blank(), { tone: 'muted', segs: [tx('Each project command prints its GitHub link. All projects: '), cmd('projects')] });
+  if (p.githubUrl) out.push(blank(), { tone: 'default', segs: [{ t: 'chip', href: p.githubUrl, label: 'Open GitHub profile', icon: 'github' }] });
+  return out;
+}
+
+function unknownQuestion(data: TerminalData): OutLine[] {
+  return [
+    { tone: 'warn', segs: [tx('I do not have that in the published portfolio data.')] },
+    {
+      tone: 'muted',
+      segs: [tx(`Built-in assistant — I answer from ${data.profile.name}'s published profile, projects, Android apps, skills, experience, certificates and contact details.`)],
+    },
+    blank(),
+    {
+      tone: 'default',
+      segs: [
+        tx('Try: '),
+        cmd('about'),
+        tx(' '),
+        cmd('projects'),
+        tx(' '),
+        cmd('skills'),
+        tx(' '),
+        cmd('experience'),
+        tx(' '),
+        cmd('contact'),
+        tx(' — or ask "What has Miskr built?" or "Tell me about Student Bridge".'),
+      ],
+    },
+  ];
+}
+
 export function localAnswer(data: TerminalData, rawInput: string, memory: LocalMemory = {}): LocalAnswer {
-  const q = rawInput.toLowerCase().trim();
+  const q = rawInput.toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
   const has = (re: RegExp) => re.test(q);
   const topicProject = memory.topic ? data.projects.find((p) => p.command === memory.topic) ?? null : null;
+  const keep = memory;
 
-  if (topicProject && has(/\b(it|its|that|this|the project|same|there)\b/)) {
+  // -- small talk (short inputs only, so real questions are never swallowed)
+  if (q.length < 40 && /^(hi|hello|hey|hiya|yo|selam|salam|good (morning|afternoon|evening))\b/.test(q)) {
     return {
-      lines: [{ tone: 'muted', segs: [tx(`Continuing from ${topicProject.shortTitle}:`)] }, ...projectAnswer(data, topicProject)],
-      memory: { topic: topicProject.command },
+      lines: [
+        { tone: 'default', segs: [tx(`Hello — this is the terminal assistant for ${data.profile.name}. Type `), cmd('help'), tx(' for commands, or ask a question in plain English.')] },
+      ],
+      memory: keep,
     };
   }
+  if (q.length < 60 && /\b(thanks|thank you|thx|appreciate it)\b/.test(q)) {
+    return { lines: [{ tone: 'default', segs: [tx('You are welcome — anything else? '), cmd('help'), tx(' lists everything I can do.')] }], memory: keep };
+  }
+  if (/^(bye|goodbye|see you|good night|goodnight)\b/.test(q)) {
+    return { lines: [{ tone: 'default', segs: [tx(`Goodbye — ${data.profile.email ? `reach ${data.profile.name} at ${data.profile.email} anytime.` : 'come back anytime.'}`)] }], memory: keep };
+  }
+  if (has(/\b(help|what can you do|which commands|list (the )?commands|how do i use|how to use (this|the terminal))\b/)) {
+    return { lines: commandHelp(data), memory: keep };
+  }
 
+  // -- follow-ups on the project we were just talking about
+  if (topicProject) {
+    const ref = has(/\b(it|its|it's|that|this|the project|same|there)\b/);
+    if (ref && has(/\b(tech|technolog|stack|built with|made with|framework|librar|written in|language)/)) {
+      return { lines: topicTechAnswer(topicProject), memory: { topic: topicProject.command } };
+    }
+    if (ref && has(/\b(features?|what does it do|how does it work|how it works|capabilit|what can it do|purpose)/)) {
+      return { lines: topicFeaturesAnswer(topicProject), memory: { topic: topicProject.command } };
+    }
+    if (ref && has(/\b(live|demo|try it|links?|url|website|where can i (see|try|open|find)|deployed|online)\b/)) {
+      return { lines: topicLinksAnswer(topicProject), memory: { topic: topicProject.command } };
+    }
+    if (ref && has(/\b(github|repo|repository|source|code)\b/)) {
+      return { lines: topicRepoAnswer(topicProject), memory: { topic: topicProject.command } };
+    }
+    if (ref) {
+      return {
+        lines: [{ tone: 'muted', segs: [tx(`Continuing from ${topicProject.shortTitle}:`)] }, ...projectAnswer(data, topicProject)],
+        memory: { topic: topicProject.command },
+      };
+    }
+  }
+
+  // -- domain intents
+  if (has(/\baderax\b/)) return { lines: aderaxAnswer(data), memory: keep };
   if (has(/\b(qr\b|attendance|identification|student id|id cards?|card designer|enrollment)/)) {
     const apks = data.projects.find((p) => p.slug === 'school-apks');
-    return { lines: qrAnswer(data), memory: apks ? { topic: apks.command } : memory };
+    return { lines: qrAnswer(data), memory: apks ? { topic: apks.command } : keep };
   }
   if (has(/\b(cloud|infrastructure|devops|deploy|hosting|docker|vercel|cloudflare|server)/)) {
-    return { lines: cloudAnswer(data), memory };
+    return { lines: cloudAnswer(data), memory: keep };
   }
-  if (has(/\b(android|apk|kotlin|mobile apps?\b|apps? (has|did) (he|you))/)) {
-    return { lines: androidAnswer(data), memory };
+  if (has(/\b(android|apk|kotlin|mobile apps?\b|apps? (has|did) (he|you))/) || /^(apps|applications|mobile|mobile apps)$/.test(q)) {
+    return { lines: androidAnswer(data), memory: keep };
+  }
+  if (/\byms\b/.test(q) && data.apps.some((a) => a.slug === 'yms-academy')) {
+    const apks = data.projects.find((p) => p.slug === 'school-apks');
+    return { lines: ymsAnswer(data), memory: apks ? { topic: apks.command } : keep };
   }
   const mentioned = hasProjectMention(data, q);
-  if (mentioned) {
-    return { lines: projectAnswer(data, mentioned), memory: { topic: mentioned.command } };
+  if (mentioned) return { lines: projectAnswer(data, mentioned), memory: { topic: mentioned.command } };
+  const mentionedApp = findAppMention(data, q);
+  if (mentionedApp) return { lines: appAnswer(data, mentionedApp), memory: keep };
+
+  if (has(/\b(why (should|would|to|we|i).{0,18}hire|why hire|strengths?|what makes (him|you) (a )?(good|great)|what can (he|you) bring|why (him|you)\b|good fit)\b/)) {
+    return { lines: whyHireAnswer(data), memory: keep };
   }
-  if (has(/\byms\b/) && data.apps.some((a) => a.slug === 'yms-academy')) {
-    return { lines: ymsAnswer(data), memory };
+  if (has(/\b(price|pricing|rates?|cost|costs|budget|quote|how much)\b/)) {
+    return { lines: pricingAnswer(data), memory: keep };
   }
-  if (has(/\baderax\b/)) {
-    return { lines: aderaxAnswer(data), memory };
+  if (has(/\b(where (is|does|are|do)|located|location|based in|which country|what city|timezone|time zone)\b/)) {
+    return { lines: locationAnswer(data), memory: keep };
   }
-  if (has(/\b(certificat|credentials?|awards?|qualification)/)) {
-    return { lines: certificatesAnswer(data), memory };
+  if (has(/\b(available|availability|open to (work|opportunities|offers)|freelance|freelancing|for hire|looking for work|notice period|start date|can i hire)\b/)) {
+    return { lines: availabilityAnswer(data), memory: keep };
   }
+  if (has(/\b(education|degree|university|college|studied|study|studies|academic|graduated)\b/)) {
+    return { lines: educationAnswer(data), memory: keep };
+  }
+  if (has(/\b(live (sites?|demos?|links?|deployments?|projects?)|deployed (projects?|sites?|apps?)|what.{0,12}live|in production|try (his|the) (work|apps?|projects?)|online demos?)\b/)) {
+    return { lines: liveAnswer(data), memory: keep };
+  }
+  if (has(/\b(github|source code|repositor(y|ies)|repos?)\b/) && !has(/\b(it|its|that|this|the project)\b/)) {
+    return { lines: githubAnswer(data), memory: keep };
+  }
+  if (has(/\b(certificat|credentials?|awards?|qualification)/)) return { lines: certificatesAnswer(data), memory: keep };
   if (has(/\b(cv|resume|curriculum vitae)\b/)) {
     return {
       lines: [
         { tone: 'default', segs: [tx('The CV is a generated PDF — run '), cmd('cv'), tx(' to download it, or use the Download CV button in the navigation.')] },
         { tone: 'default', segs: [{ t: 'chip', href: data.cvHref, label: 'Download CV (PDF)', icon: 'open' }] },
       ],
-      memory,
+      memory: keep,
     };
   }
-  if (has(/\b(contact|e-?mail|phone|hire|reach|linkedin)/)) {
-    return { lines: contactLines(data), memory };
+  if (has(/\b(contact|e-?mail|phone|hire|reach|linkedin|get in touch|talk to)\b/)) return { lines: contactLines(data), memory: keep };
+  if (has(/\b(experience|work history|employment|employer|jobs?|career|worked|companies)\b/)) {
+    return { lines: commandExperience(data), memory: keep };
   }
-  if (has(/\b(experience|work history|employment|employer|jobs?|career|worked)/)) {
-    return { lines: commandExperience(data), memory };
+  if (has(/\b(technolog|tech stack|skills?|stack|tools?|languages?|frameworks?|what does (he|miskr|you) use|what is (he|miskr|you) good at\b)/)) {
+    return { lines: skillsBrief(data), memory: keep };
   }
-  if (has(/\b(technolog|tech stack|skills?|stack|tools?|languages?|frameworks?|what does (he|miskr|you) use)/)) {
-    return { lines: skillsBrief(data), memory };
+  if (
+    (has(/\b(best|featured|top|favourite|favorite|impressive|strongest)\b/) && has(/\b(project|projects|work|product|products|portfolio)\b/)) ||
+    has(/\bshow (me )?(his |your )?(work|projects|portfolio)\b/) ||
+    has(/\b(see|view|browse) (me )?(his |your |the )?(work|projects|portfolio)\b/)
+  ) {
+    return { lines: featuredAnswer(data), memory: keep };
   }
-  if (has(/\b(best|featured|top|favourite|favorite)\b/) && has(/\b(project|projects|work|product|products)\b/)) {
-    return { lines: featuredAnswer(data), memory };
+  if (
+    has(/\b(what has (he|miskr|you) (built|made|developed)|what (has|did) (he|miskr|you) (build|built|develop|developed|make|made|create|created)|what software|software has|what do you (do|build)|what does (he|miskr) (do|build)|what (is|are) (his|your) projects|how many projects)\b/)
+  ) {
+    return { lines: softwareAnswer(data), memory: keep };
   }
-  if (has(/\b(what software|software has|developed|what did (he|you) (build|make)|what (has|did) (he|miskr|you) (build|built|develop|developed|make|made)|what do you do|what does (he|miskr) do)\b/)) {
-    return { lines: softwareAnswer(data), memory };
+  if (has(/\b(who is|who's|who are you|who built|about (him|miskr|you|yourself|the developer)|background|introduce|introduction|bio|profile|your name|tell me about (him|miskr|yourself))\b/)) {
+    return { lines: commandAbout(data), memory: keep };
   }
-  if (has(/\b(who is|who's|who are you|about (him|miskr|you|yourself)|background|introduce|introduction|bio|profile)\b/)) {
-    return { lines: commandAbout(data), memory };
+
+  // -- unanswered natural-language questions get a helpful reply instead of "command not found"
+  if (
+    /\?$/.test(q) ||
+    /^(who|what|when|where|why|how|which|can|could|do|does|did|is|are|tell|show|explain|list|any|has|have)\b/.test(q)
+  ) {
+    return { lines: unknownQuestion(data), memory: keep };
   }
-  if (/^(hi|hello|hey|hiya|selam|salam)\b/.test(q)) {
-    return { lines: [{ tone: 'default', segs: [tx(`Hello — this is the terminal for ${data.profile.name}'s portfolio. Type `), cmd('help'), tx(' for commands, or ask a question.')] }], memory };
-  }
-  if (/\b(thanks|thank you|thx)\b/.test(q)) {
-    return { lines: [{ tone: 'default', segs: [tx('You are welcome — anything else? '), cmd('help'), tx(' lists everything I can do.')] }], memory };
-  }
-  if (has(/\b(help|what can you do|commands?)\b/)) {
-    return { lines: commandHelp(data), memory };
-  }
-  return { lines: [], memory };
+  return { lines: [], memory: keep };
 }
 
 /* ------------------------------------------------------------- suggestions */
