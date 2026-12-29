@@ -1,19 +1,18 @@
 import type { Metadata } from 'next';
 import { Hero } from '@/components/site/hero';
+import type { JourneyItem } from '@/components/site/home-sections';
 import {
-  AppsPreview,
-  ContactBand,
-  CredentialsPreview,
-  JourneySplit,
-  SelectedWork,
-  StackLedger,
-  type CertPreview,
-  type JourneyItem,
-  type StackGroup,
-  type WorkItem,
-  type WorkIndexRow,
-} from '@/components/site/home-sections';
-import { buildAppCatalog } from '@/lib/apps';
+  HomeAbout,
+  HomeApps,
+  HomeCertificates,
+  HomeContact,
+  HomeExperience,
+  HomeProjects,
+  type HomeCert,
+  type HomeFeatured,
+  type HomeMiniProject,
+} from '@/components/site/home-showcase';
+import { buildAppCatalog, type AppEntry } from '@/lib/apps';
 import {
   getCertificates,
   getExperienceItems,
@@ -35,48 +34,25 @@ export const metadata: Metadata = {
   openGraph: { images: [ogImage], url: absoluteUrl('/') },
 };
 
-const STACK_GROUPS: { name: string; items: { label: string; match: RegExp }[] }[] = [
-  {
-    name: 'Frontend',
-    items: [
-      { label: 'React', match: /\breact\b/i },
-      { label: 'Next.js', match: /next\.?js/i },
-      { label: 'TypeScript', match: /typescript/i },
-    ],
-  },
-  {
-    name: 'Backend',
-    items: [
-      { label: 'Node.js', match: /node\.?js|nestjs/i },
-      { label: 'NestJS', match: /nestjs/i },
-      { label: 'REST APIs', match: /rest api/i },
-    ],
-  },
-  {
-    name: 'Mobile',
-    items: [
-      { label: 'Kotlin', match: /kotlin/i },
-      { label: 'Android', match: /android/i },
-      { label: 'Jetpack Compose', match: /jetpack compose/i },
-    ],
-  },
-  {
-    name: 'Database',
-    items: [
-      { label: 'PostgreSQL', match: /postgres/i },
-      { label: 'MySQL', match: /\bmysql\b/i },
-      { label: 'Prisma', match: /prisma/i },
-    ],
-  },
-  {
-    name: 'Infrastructure',
-    items: [
-      { label: 'Cloudflare', match: /cloudflare/i },
-      { label: 'Docker', match: /docker/i },
-      { label: 'Vercel', match: /vercel/i },
-    ],
-  },
+const KNOWS_ABOUT = [
+  'React',
+  'Next.js',
+  'TypeScript',
+  'Node.js',
+  'NestJS',
+  'REST APIs',
+  'Kotlin',
+  'Android',
+  'Jetpack Compose',
+  'PostgreSQL',
+  'MySQL',
+  'Prisma',
+  'Cloudflare',
+  'Docker',
+  'Vercel',
 ];
+
+const FEATURED_APP_SLUGS = ['schoollink', 'yms-academy'];
 
 export default async function HomePage() {
   const settings = await getSettings();
@@ -88,67 +64,73 @@ export default async function HomePage() {
     getSkillCategories(),
   ]);
 
-  const withShots = projects.filter((p) => p.screenshotUrl);
-  const selected = withShots.slice(0, 3);
-  const selectedSlugs = new Set(selected.map((p) => p.slug));
+  /* ---------- Featured case study + compact works grid ---------- */
+  const featured =
+    projects.find((p) => p.featured && p.screenshotUrl) ?? projects.find((p) => p.screenshotUrl) ?? projects[0] ?? null;
 
-  const works: WorkItem[] = selected.map((p) => ({
-    slug: p.slug,
-    title: p.title,
-    tagline: p.tagline,
-    summary: p.summary,
-    category: p.category,
-    year: p.year,
-    status: p.status,
-    role: p.role,
-    techStack: p.techStack,
-    screenshotUrl: p.screenshotUrl ?? null,
-    screenshotCaption: p.screenshotCaption ?? null,
-    repoUrl: p.repoUrl ?? (p.githubRepo ? `https://github.com/${p.githubRepo}` : null),
-    liveUrl: p.liveUrl && !/trycloudflare\.com/i.test(p.liveUrl) ? p.liveUrl : null,
-    liveLabel: p.liveLabel ?? null,
-    apkCount: p.apkCount ?? 0,
-  }));
+  const featuredCard: HomeFeatured | null = featured
+    ? {
+        slug: featured.slug,
+        title: featured.title,
+        tagline: featured.tagline,
+        category: featured.category,
+        year: featured.year,
+        status: featured.status,
+        role: featured.role,
+        liveUrl: featured.liveUrl && !/trycloudflare\.com/i.test(featured.liveUrl) ? featured.liveUrl : null,
+        repoUrl: featured.repoUrl ?? (featured.githubRepo ? `https://github.com/${featured.githubRepo}` : null),
+        techStack: featured.techStack,
+        features: featured.features,
+        shots: (featured.shots ?? []).slice(0, 2).map((s) => ({ id: s.id, url: s.url, caption: s.caption ?? null })),
+      }
+    : null;
 
-  // Screenshot captions live on the project rows; pull the first one for the selected cards.
-  const more: WorkIndexRow[] = projects
-    .filter((p) => !selectedSlugs.has(p.slug))
-    .map((p) => ({ slug: p.slug, title: p.title, category: p.category, year: p.year, techStack: p.techStack, status: p.status }));
-
-  const stackEvidence = (regex: RegExp) => {
-    const seen = new Set<string>();
-    const out: { slug: string; title: string }[] = [];
-    for (const p of projects) {
-      const label = p.title.split(' — ')[0];
-      if (seen.has(label)) continue;
-      const hit = regex.test(
-        [
-          p.title,
-          p.tagline,
-          p.summary,
-          p.description,
-          p.liveNote ?? '',
-          p.liveUrl ?? '',
-          p.repoUrl ?? '',
-          p.githubRepo ?? '',
-          ...p.techStack,
-          ...p.architecture,
-          ...p.features,
-        ].join(' '),
-      );
-      if (!hit) continue;
-      seen.add(label);
-      out.push({ slug: p.slug, title: p.title });
-      if (out.length === 3) break;
-    }
-    return out;
-  };
-
-  const stackGroups: StackGroup[] = STACK_GROUPS.map((g) => {
-    const combined = new RegExp(g.items.map((i) => `(?:${i.match.source})`).join('|'), 'i');
-    return { name: g.name, items: g.items.map((i) => i.label), evidence: stackEvidence(combined) };
+  const rest = projects.filter((p) => p.slug !== featured?.slug);
+  const headOf = (title: string) => title.split(' — ')[0].trim();
+  const headCounts = new Map<string, number>();
+  for (const p of projects) headCounts.set(headOf(p.title), (headCounts.get(headOf(p.title)) ?? 0) + 1);
+  const more: HomeMiniProject[] = rest.slice(0, 6).map((p) => {
+    const head = headOf(p.title);
+    const after = p.title.split(' — ').slice(1).join(' — ').trim();
+    const sharedHead = (headCounts.get(head) ?? 0) > 1;
+    return {
+      slug: p.slug,
+      label: head,
+      sub: sharedHead && after ? after : null,
+      fullTitle: p.title,
+      category: p.category,
+      year: p.year,
+      status: p.status,
+      screenshotUrl: p.screenshotUrl ?? null,
+      techStack: p.techStack,
+    };
   });
 
+  /* ---------- Certificates ---------- */
+  const certCards: HomeCert[] = certificates.slice(0, 6).map((c) => ({
+    id: c.id,
+    title: c.title,
+    issuer: c.issuer,
+    issuedAt: c.issuedAt ? c.issuedAt.toISOString() : null,
+    credentialUrl: c.credentialUrl,
+    imageUrl: c.media ? `/api/media/${c.media.id}` : null,
+  }));
+  const verifiedCount = certificates.filter((c) => Boolean(c.credentialUrl)).length;
+
+  /* ---------- Android apps ---------- */
+  const appCatalog = buildAppCatalog(apkRows);
+  const featuredApps: AppEntry[] = [];
+  for (const slug of FEATURED_APP_SLUGS) {
+    const app = appCatalog.find((a) => a.slug === slug);
+    if (app) featuredApps.push(app);
+  }
+  for (const app of appCatalog) {
+    if (featuredApps.length >= 2) break;
+    if (!featuredApps.some((f) => f.slug === app.slug)) featuredApps.push(app);
+  }
+  const otherApps = appCatalog.filter((a) => !featuredApps.some((f) => f.slug === a.slug));
+
+  /* ---------- Experience ---------- */
   const journey: JourneyItem[] = experienceRows.map((e) => ({
     id: e.id,
     kind: e.kind,
@@ -163,19 +145,7 @@ export default async function HomePage() {
   const independent = journey.filter((j) => j.kind !== 'employment');
   const employment = journey.filter((j) => j.kind === 'employment');
 
-  const certs: CertPreview[] = certificates.map((c) => ({
-    id: c.id,
-    title: c.title,
-    issuer: c.issuer,
-    issuedAt: c.issuedAt ? c.issuedAt.toISOString() : null,
-    credentialId: c.credentialId,
-    credentialUrl: c.credentialUrl,
-    imageUrl: c.media ? `/api/media/${c.media.id}` : null,
-  }));
-  const verifiedCerts = certs.filter((c) => Boolean(c.credentialUrl));
-
-  const appCatalog = buildAppCatalog(apkRows);
-
+  /* ---------- Hero terminal + JSON-LD ---------- */
   const terminal = buildTerminalData({
     settings,
     projects: projects.map((p) => ({
@@ -209,12 +179,15 @@ export default async function HomePage() {
     skills: skillCategories.map((c) => ({ name: c.name, items: c.skills.map((s) => s.name) })),
     certificates: {
       total: certificates.length,
-      verified: verifiedCerts.length,
-      items: verifiedCerts.slice(0, 6).map((c) => ({
-        title: c.title,
-        issuer: c.issuer,
-        year: c.issuedAt ? c.issuedAt.slice(0, 4) : null,
-      })),
+      verified: verifiedCount,
+      items: certificates
+        .filter((c) => Boolean(c.credentialUrl))
+        .slice(0, 6)
+        .map((c) => ({
+          title: c.title,
+          issuer: c.issuer,
+          year: c.issuedAt ? c.issuedAt.toISOString().slice(0, 4) : null,
+        })),
     },
     apps: appCatalog,
     apkCount: apkRows.length,
@@ -240,7 +213,7 @@ export default async function HomePage() {
           settings.twitter_url || null,
           settings.youtube_url || null,
         ].filter(Boolean),
-        knowsAbout: STACK_GROUPS.flatMap((g) => g.items.map((i) => i.label)),
+        knowsAbout: KNOWS_ABOUT,
       },
       {
         '@type': 'WebSite',
@@ -253,16 +226,28 @@ export default async function HomePage() {
     ],
   };
 
+  const city = settings.location?.split(',')[0]?.trim() || 'Addis Ababa';
+
   return (
-    <>
+    <div className="pf-ivory">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero roleTitle={settings.role_title} location={settings.location} terminal={terminal} />
-      <SelectedWork works={works} more={more} />
-      <StackLedger groups={stackGroups} />
-      <JourneySplit independent={independent} employment={employment} compact />
-      <CredentialsPreview verified={verifiedCerts} otherCount={certs.length - verifiedCerts.length} total={certs.length} />
-      <AppsPreview apps={appCatalog.slice(0, 4)} totalApps={appCatalog.length} totalBuilds={apkRows.length} />
-      <ContactBand email={settings.contact_email} phone={settings.phone} location={settings.location} />
-    </>
+      <HomeProjects featured={featuredCard} more={more} otherCount={rest.length} totalProjects={projects.length} />
+      <HomeCertificates items={certCards} total={certificates.length} verified={verifiedCount} />
+      <HomeApps apps={featuredApps} others={otherApps} totalApps={appCatalog.length} totalBuilds={apkRows.length} />
+      <HomeExperience independent={independent} employment={employment} />
+      <HomeAbout city={city} />
+      <HomeContact
+        email={settings.contact_email || null}
+        phone={settings.phone || null}
+        location={settings.location || null}
+        availability={settings.availability || null}
+        githubUrl={settings.github_username ? `https://github.com/${settings.github_username}` : null}
+        linkedinUrl={settings.linkedin_url || null}
+        telegramUrl={settings.telegram_url || null}
+        twitterUrl={settings.twitter_url || null}
+        youtubeUrl={settings.youtube_url || null}
+      />
+    </div>
   );
 }

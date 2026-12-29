@@ -1,6 +1,6 @@
 /* ---------------------------------------------------------------------------
-   Ivory scope — the Projects page (and case studies) keep the cream editorial identity.
-   Only the site tokens are overridden inside the wrapper; the footer and mobile CTA follow via :has().
+   Ivory scope — the home page, Projects page and case studies keep the cream editorial identity.
+   Only the site tokens are overridden inside the wrapper; the root backdrop, footer and mobile CTA follow via :has().
    --------------------------------------------------------------------------- */
 .pf-ivory,
 .site-root:has(.pf-ivory) > footer,
@@ -28,6 +28,10 @@
 .pf-ivory {
   background-color: var(--site-bg);
   color: var(--site-ink);
+}
+/* The mobile main padding sits outside the ivory wrapper — keep the backdrop cream so no dark band shows. */
+.site-root:has(.pf-ivory) {
+  background-color: #f7f4ee;
 }
 .site-root:has(.pf-ivory) > footer {
   background-color: #f1ede4;

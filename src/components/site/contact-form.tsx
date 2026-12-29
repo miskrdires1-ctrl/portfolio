@@ -12,15 +12,19 @@ const LIMITS = { name: [2, 80], email: [5, 160], subject: [0, 120], message: [20
 
 const DARK_FIELD =
   'border-site-line bg-site-panel2 text-site-ink placeholder:text-site-muted focus:border-site-accent focus:ring-site-accent/15 aria-[invalid=true]:border-red-400';
-const FIELD_TEXT = { labelClassName: 'text-site-ink2', hintClassName: 'text-site-muted', errorClassName: 'text-red-300' };
 
-export function ContactForm() {
+export function ContactForm({ tone = 'dark', compact = false }: { tone?: 'dark' | 'ivory'; compact?: boolean }) {
   const [status, setStatus] = useState<Status>('idle');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [emailNote, setEmailNote] = useState<string | null>(null);
   const startedAt = useRef<number>(Date.now());
   const formRef = useRef<HTMLFormElement>(null);
+  const FIELD_TEXT = {
+    labelClassName: 'text-site-ink2',
+    hintClassName: 'text-site-muted',
+    errorClassName: tone === 'ivory' ? 'text-red-700' : 'text-red-300',
+  };
 
   function validate(values: { name: string; email: string; subject: string; message: string }): FieldErrors {
     const e: FieldErrors = {};
@@ -120,9 +124,16 @@ export function ContactForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="rounded-2xl border border-site-line bg-site-panel p-5 shadow-site sm:p-6" aria-label="Contact form">
+    <form ref={formRef} onSubmit={onSubmit} noValidate className="rounded-2xl border border-site-line bg-site-panel p-5 shadow-site sm:p-6" aria-label="Contact form" data-contact-form={tone}>
       {formError ? (
-        <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-400/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-300">
+        <div
+          role="alert"
+          className={
+            tone === 'ivory'
+              ? 'mb-5 flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-3 text-sm text-red-800'
+              : 'mb-5 flex items-start gap-2.5 rounded-xl border border-red-400/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-300'
+          }
+        >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <span>{formError}</span>
         </div>
@@ -157,15 +168,17 @@ export function ContactForm() {
         </Field>
       </div>
 
-      <Field label="Subject (optional)" htmlFor="contact-subject" error={errors.subject} className="mt-4" {...FIELD_TEXT}>
-        <Input id="contact-subject" name="subject" placeholder="Project enquiry, APK distribution, collaboration…" maxLength={120} className={DARK_FIELD} aria-invalid={errors.subject ? 'true' : undefined} />
-      </Field>
+      {!compact ? (
+        <Field label="Subject (optional)" htmlFor="contact-subject" error={errors.subject} className="mt-4" {...FIELD_TEXT}>
+          <Input id="contact-subject" name="subject" placeholder="Project enquiry, APK distribution, collaboration…" maxLength={120} className={DARK_FIELD} aria-invalid={errors.subject ? 'true' : undefined} />
+        </Field>
+      ) : null}
 
       <Field
         label="Message"
         htmlFor="contact-message"
         error={errors.message}
-        hint={`${LIMITS.message[0]}–${LIMITS.message[1]} characters. Mention the system, timeline and what “done” looks like.`}
+        hint={compact ? undefined : `${LIMITS.message[0]}–${LIMITS.message[1]} characters. Mention the system, timeline and what “done” looks like.`}
         className="mt-4"
         {...FIELD_TEXT}
       >
@@ -189,12 +202,25 @@ export function ContactForm() {
 
       <div className="mt-5 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <p className="text-xs leading-relaxed text-site-muted">
-          Server-side validation, honeypot and rate limiting protect this form. Your email is only used to reply.
+          {compact
+            ? 'Validated in the browser and on the server. Your email is only used to reply.'
+            : 'Server-side validation, honeypot and rate limiting protect this form. Your email is only used to reply.'}
         </p>
-        <Button type="submit" variant="accent" size="lg" disabled={status === 'sending'} className="w-full shrink-0 sm:w-auto">
-          {status === 'sending' ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-          {status === 'sending' ? 'Sending…' : 'Send message'}
-        </Button>
+        {tone === 'ivory' ? (
+          <button
+            type="submit"
+            disabled={status === 'sending'}
+            className="btn-sheen inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#a27e55] px-6 text-[13.5px] font-semibold text-white shadow-[0_16px_30px_-18px_rgba(162,126,85,0.9)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#8a6a45] active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a27e55] disabled:pointer-events-none disabled:opacity-55 sm:w-auto"
+          >
+            {status === 'sending' ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+            {status === 'sending' ? 'Sending…' : 'Send Message'}
+          </button>
+        ) : (
+          <Button type="submit" variant="accent" size="lg" disabled={status === 'sending'} className="w-full shrink-0 sm:w-auto">
+            {status === 'sending' ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+            {status === 'sending' ? 'Sending…' : 'Send message'}
+          </Button>
+        )}
       </div>
     </form>
   );
