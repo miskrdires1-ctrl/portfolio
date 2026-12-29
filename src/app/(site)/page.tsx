@@ -75,12 +75,7 @@ export default async function HomePage() {
         tagline: featured.tagline,
         category: featured.category,
         year: featured.year,
-        status: featured.status,
-        role: featured.role,
         liveUrl: featured.liveUrl && !/trycloudflare\.com/i.test(featured.liveUrl) ? featured.liveUrl : null,
-        repoUrl: featured.repoUrl ?? (featured.githubRepo ? `https://github.com/${featured.githubRepo}` : null),
-        techStack: featured.techStack,
-        features: featured.features,
         shots: (featured.shots ?? []).slice(0, 2).map((s) => ({ id: s.id, url: s.url, caption: s.caption ?? null })),
       }
     : null;
@@ -98,11 +93,7 @@ export default async function HomePage() {
       label: head,
       sub: sharedHead && after ? after : null,
       fullTitle: p.title,
-      category: p.category,
-      year: p.year,
-      status: p.status,
       screenshotUrl: p.screenshotUrl ?? null,
-      techStack: p.techStack,
     };
   });
 
@@ -111,7 +102,6 @@ export default async function HomePage() {
     id: c.id,
     title: c.title,
     issuer: c.issuer,
-    issuedAt: c.issuedAt ? c.issuedAt.toISOString() : null,
     credentialUrl: c.credentialUrl,
     imageUrl: c.media ? `/api/media/${c.media.id}` : null,
   }));
@@ -232,9 +222,9 @@ export default async function HomePage() {
     <div className="pf-ivory">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero roleTitle={settings.role_title} location={settings.location} terminal={terminal} />
-      <HomeProjects featured={featuredCard} more={more} otherCount={rest.length} totalProjects={projects.length} />
-      <HomeCertificates items={certCards} total={certificates.length} verified={verifiedCount} />
-      <HomeApps apps={featuredApps} others={otherApps} totalApps={appCatalog.length} totalBuilds={apkRows.length} />
+      <HomeProjects featured={featuredCard} more={more} />
+      <HomeCertificates items={certCards} />
+      <HomeApps apps={featuredApps} others={otherApps} />
       <HomeExperience independent={independent} employment={employment} />
       <HomeAbout city={city} />
       <HomeContact

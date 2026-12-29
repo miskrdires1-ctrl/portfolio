@@ -100,17 +100,6 @@ function WorkCard({
         </h3>
         <p className="mt-1 text-[11.5px] font-medium leading-snug text-[#8a6a45]">{p.tagline}</p>
 
-        {p.features.length > 0 ? (
-          <ul className="mt-2.5 space-y-1 text-[11px] leading-[1.5] text-[#4a473f]" aria-label="Key features">
-            {p.features.slice(0, 3).map((f) => (
-              <li key={f} className="flex gap-1.5">
-                <span aria-hidden="true" className="mt-[0.58em] size-1 shrink-0 rounded-full bg-[#8a6a45]" />
-                <span className="line-clamp-2">{f}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
         <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1.5 pt-3">
           {p.liveUrl ? (
             <>
@@ -493,19 +482,10 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
               <span className="text-[#7a756c]">{CATEGORY_LABEL[featured.categories[0] ?? 'web']}</span>
             </p>
             <h2 className="hero-serif mt-2.5 text-[27px] leading-[1.07] text-[#141518] sm:text-[31px] lg:text-[33px]">{featured.title}</h2>
-            {featured.tagline ? <p className="mt-1.5 text-[14px] font-medium leading-snug text-[#8a6a45]">{featured.tagline}</p> : null}
-
-            {featured.features.length > 0 ? (
-              <ul className="mt-4 space-y-1.5 text-[13px] leading-[1.55] text-[#4a473f]" aria-label="Key features">
-                {featured.features.slice(0, 3).map((f) => (
-                  <li key={f} className="flex gap-2">
-                    <span aria-hidden="true" className="mt-[0.6em] size-1 shrink-0 rounded-full bg-[#1c1b19]" />
-                    <span className="line-clamp-2">{f}</span>
-                  </li>
-                ))}
-              </ul>
+            {featured.tagline ? (
+              <p className="mt-3 max-w-[52ch] text-[14px] leading-[1.6] text-[#4a473f]">{featured.tagline}</p>
             ) : (
-              <p className="mt-4 max-w-[58ch] text-[14px] leading-[1.65] text-[#4a473f]">{featured.summary}</p>
+              <p className="mt-3 line-clamp-3 max-w-[52ch] text-[14px] leading-[1.6] text-[#4a473f]">{featured.summary}</p>
             )}
 
             <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-5">

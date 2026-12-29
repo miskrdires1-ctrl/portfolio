@@ -1,5 +1,4 @@
 import type { CSSProperties } from 'react';
-import Link from 'next/link';
 import { ArrowRight, Mail } from 'lucide-react';
 import { HeroLaptop } from '@/components/site/hero-laptop';
 import type { TerminalData } from '@/lib/terminal';
@@ -50,20 +49,20 @@ export function Hero({
             </p>
 
             <div className="hero-rise mt-8 flex flex-wrap items-center gap-3.5" style={rise(210)}>
-              <Link
-                href="/projects"
+              <a
+                href="/#projects"
                 className="btn-sheen inline-flex h-[46px] items-center gap-2 rounded-full bg-[#141518] px-6 text-[14.5px] font-semibold text-white shadow-[0_18px_34px_-20px_rgba(20,21,24,0.9)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-black active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a27e55]"
               >
                 View Selected Work
                 <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/contact"
+              </a>
+              <a
+                href="/#contact"
                 className="inline-flex h-[46px] items-center gap-2 rounded-full border border-[#8c7a62] px-6 text-[14.5px] font-semibold text-[#1c1b19] transition-colors duration-150 hover:border-[#1c1b19] hover:bg-[#1c1b19] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a27e55]"
               >
                 <Mail className="size-4" aria-hidden="true" />
                 Contact Me
-              </Link>
+              </a>
             </div>
 
             <p

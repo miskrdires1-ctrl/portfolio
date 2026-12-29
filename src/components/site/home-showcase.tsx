@@ -88,12 +88,7 @@ export type HomeFeatured = {
   tagline: string;
   category: string;
   year: number | null;
-  status: string;
-  role: string | null;
   liveUrl: string | null;
-  repoUrl: string | null;
-  techStack: string[];
-  features: string[];
   shots: HomeShot[];
 };
 
@@ -102,22 +97,8 @@ export type HomeMiniProject = {
   label: string;
   sub?: string | null;
   fullTitle: string;
-  category: string;
-  year: number | null;
-  status: string;
   screenshotUrl: string | null;
-  techStack: string[];
 };
-
-function pickBullets(features: string[]): string[] {
-  if (features.length <= 3) return features;
-  return features
-    .map((text, i) => ({ text, i }))
-    .sort((a, b) => a.text.length - b.text.length)
-    .slice(0, 3)
-    .sort((a, b) => a.i - b.i)
-    .map((x) => x.text);
-}
 
 function MiniThumb({ p }: { p: HomeMiniProject }) {
   if (p.screenshotUrl) {
@@ -145,21 +126,10 @@ function MiniThumb({ p }: { p: HomeMiniProject }) {
   );
 }
 
-export function HomeProjects({
-  featured,
-  more,
-  otherCount,
-  totalProjects,
-}: {
-  featured: HomeFeatured | null;
-  more: HomeMiniProject[];
-  otherCount: number;
-  totalProjects: number;
-}) {
+export function HomeProjects({ featured, more }: { featured: HomeFeatured | null; more: HomeMiniProject[] }) {
   if (!featured) return null;
   const shots = featured.shots.slice(0, 2);
   const hasShots = shots.length > 0;
-  const bullets = pickBullets(featured.features);
   return (
     <section id="projects" data-home-section="projects" className="scroll-mt-24">
       <div className={SECTION}>
@@ -189,16 +159,6 @@ export function HomeProjects({
               </p>
               <h3 className="site-heading mt-3 text-[25px] leading-[1.1] text-[#1b1c1e] sm:text-[29px]">{featured.title}</h3>
               <p className="mt-3 text-[13.5px] leading-[1.6] text-[#4a473f]">{featured.tagline}</p>
-              {bullets.length > 0 ? (
-                <ul className="mt-4 space-y-2">
-                  {bullets.map((b) => (
-                    <li key={b} className="flex gap-2 text-[12.5px] leading-[1.55] text-[#3a3833]">
-                      <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[#a27e55]" aria-hidden="true" />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
               <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-6">
                 {featured.liveUrl ? (
                   <a href={featured.liveUrl} target="_blank" rel="noreferrer" data-home-live className={PILL_BLACK}>
@@ -266,12 +226,6 @@ export function HomeProjects({
                   </li>
                 ))}
               </ul>
-              <p data-home-more-note className="mt-3.5 text-[11.5px] leading-relaxed text-[#7a756c]">
-                {more.length} of {otherCount} other case studies shown.{' '}
-                <Link href="/projects" className="font-semibold text-[#8a6a45] underline-offset-2 hover:underline">
-                  See all {totalProjects} →
-                </Link>
-              </p>
             </div>
           </Reveal>
         </div>
@@ -288,12 +242,11 @@ export type HomeCert = {
   id: string;
   title: string;
   issuer: string;
-  issuedAt: string | null;
   credentialUrl: string | null;
   imageUrl: string | null;
 };
 
-export function HomeCertificates({ items, total, verified }: { items: HomeCert[]; total: number; verified: number }) {
+export function HomeCertificates({ items }: { items: HomeCert[] }) {
   if (items.length === 0) return null;
   return (
     <section id="certificates" data-home-section="certificates" className="scroll-mt-24">
@@ -368,9 +321,6 @@ export function HomeCertificates({ items, total, verified }: { items: HomeCert[]
             );
           })}
         </ul>
-        <p data-home-certs-note className="mt-4 text-[12px] text-[#7a756c]">
-          Showing {items.length} of {total} certificates. {verified} carry a public verification link; cards without one open the credential archive.
-        </p>
       </div>
     </section>
   );
@@ -404,7 +354,6 @@ function PhoneMock({ app }: { app: AppEntry }) {
 
 function AppCard({ app }: { app: AppEntry }) {
   const latest = app.latest;
-  const highlights = app.highlights ?? [];
   const meta = [
     latest.versionName ? `v${latest.versionName}` : null,
     formatBytes(latest.size),
@@ -432,16 +381,6 @@ function AppCard({ app }: { app: AppEntry }) {
             <p className="mt-1 text-[12.5px] leading-relaxed text-[#6e685e]">{app.tagline}</p>
           </div>
         </div>
-        {highlights.length > 0 ? (
-          <ul className="mt-4 space-y-1.5">
-            {highlights.map((h) => (
-              <li key={h} className="flex gap-2 text-[12.5px] leading-[1.55] text-[#3a3833]">
-                <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[#a27e55]" aria-hidden="true" />
-                <span>{h}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
         <p data-home-app-meta className="mt-4 font-mono text-[11px] tracking-[0.01em] text-[#7a756c]">
           {meta}
         </p>
@@ -468,17 +407,7 @@ function AppCard({ app }: { app: AppEntry }) {
   );
 }
 
-export function HomeApps({
-  apps,
-  others,
-  totalApps,
-  totalBuilds,
-}: {
-  apps: AppEntry[];
-  others: AppEntry[];
-  totalApps: number;
-  totalBuilds: number;
-}) {
+export function HomeApps({ apps, others }: { apps: AppEntry[]; others: AppEntry[] }) {
   if (apps.length === 0) return null;
   return (
     <section id="android" data-home-section="android" className="scroll-mt-24">
@@ -513,9 +442,6 @@ export function HomeApps({
             ))}
           </div>
         ) : null}
-        <p data-home-apps-note className="mt-4 text-[12px] text-[#7a756c]">
-          {totalBuilds} published builds across {totalApps} applications — every app page lists each version with its size, build date and SHA-256 checksum.
-        </p>
       </div>
     </section>
   );
@@ -537,7 +463,6 @@ function ExperienceRow({ item }: { item: JourneyItem }) {
       </p>
       <h4 className="mt-1 text-[13.5px] font-semibold leading-snug text-[#1b1c1e]">{item.role}</h4>
       <p className="mt-0.5 text-[11.5px] font-medium text-[#6e685e]">{item.organization}</p>
-      <p className="mt-1 line-clamp-2 text-[12px] leading-[1.55] text-[#4a473f]">{item.summary}</p>
     </li>
   );
 }
@@ -569,20 +494,9 @@ export function HomeExperience({ independent, employment }: { independent: Journ
                 </ol>
               ) : (
                 <div data-home-employment-empty className="mt-5 rounded-xl border border-dashed border-[#1c1b19]/15 bg-[#faf8f3] p-4">
-                  <p className="text-[13.5px] font-medium text-[#1b1c1e]">No employment or organizational roles are published yet.</p>
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#6e685e]">
-                    This card is reserved for verified employment and organizational roles. Until one is added, only the independent products alongside are
-                    listed here.
-                  </p>
+                  <p className="text-[13px] text-[#6e685e]">No employment or organizational roles are published yet.</p>
                 </div>
               )}
-              <Link
-                href="/experience"
-                className="mt-5 inline-flex items-center gap-1.5 self-start text-[12.5px] font-semibold text-[#8a6a45] transition-colors hover:text-[#1b1c1e]"
-              >
-                Full experience record
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
             </div>
           </Reveal>
 

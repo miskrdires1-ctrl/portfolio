@@ -28,7 +28,6 @@ export default async function ProjectsPage() {
   const [projects, repos, profile] = await Promise.all([getPublishedProjects(), getRepoRows(), getProfile()]);
   const items = buildProjectCatalog(projects);
   const publicRepos = repos.filter((r) => !r.isProfile);
-  const profileRepo = repos.find((r) => r.isProfile);
 
   return (
     <div className="pf-ivory min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-92px)]">
@@ -73,9 +72,7 @@ export default async function ProjectsPage() {
             <div className="max-w-[62ch]">
               <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8a6a45]">Repositories</p>
               <h2 className="hero-serif mt-2 text-[28px] leading-[1.08] text-[#141518] sm:text-[36px]">All public repositories</h2>
-              <p className="mt-3 text-[15px] leading-[1.7] text-[#4a473f]">
-                Names, descriptions, languages and update dates are retrieved from GitHub and cached in PostgreSQL. Nothing here is typed by hand.
-              </p>
+              <p className="mt-3 text-[15px] leading-[1.7] text-[#4a473f]">Synced from GitHub — descriptions, languages and update dates.</p>
             </div>
             <p className="inline-flex items-center gap-2 rounded-full border border-[rgba(28,27,25,0.14)] bg-white/70 px-3.5 py-2 text-xs text-[#4a473f]">
               <RefreshCw className="size-3.5 text-[#a27e55]" aria-hidden="true" />
@@ -84,13 +81,6 @@ export default async function ProjectsPage() {
           </Reveal>
 
           <RepoExplorer repos={publicRepos} />
-
-          {profileRepo ? (
-            <p className="mt-8 border-t border-[rgba(28,27,25,0.1)] pt-6 text-sm leading-relaxed text-[#4a473f]">
-              <span className="font-mono font-semibold text-[#141518]">{profileRepo.fullName}</span> is the GitHub profile README that lists every system with its links
-              {profileRepo.description ? ` — ${profileRepo.description}` : ''}.
-            </p>
-          ) : null}
         </div>
       </section>
     </div>

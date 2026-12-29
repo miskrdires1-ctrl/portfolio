@@ -2,25 +2,46 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { ArrowRight, Download, Menu, X } from 'lucide-react';
 import { CopyEmailButton } from '@/components/site/copy-email-button';
 import { Monogram } from '@/components/site/monogram';
 import { cn } from '@/lib/utils';
 
+/* Every item points at a section id on the single-page home; inner routes still light their matching item. */
 const NAV = [
-  { href: '/', label: 'Home' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/certificates', label: 'Certificates' },
-  { href: '/android', label: 'Apps' },
-  { href: '/experience', label: 'Experience' },
-  { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
-];
+  { id: 'home', href: '/', label: 'Home' },
+  { id: 'projects', href: '/#projects', label: 'Projects' },
+  { id: 'certificates', href: '/#certificates', label: 'Certificates' },
+  { id: 'android', href: '/#android', label: 'Apps' },
+  { id: 'experience', href: '/#experience', label: 'Experience' },
+  { id: 'about', href: '/#about', label: 'About' },
+  { id: 'contact', href: '/#contact', label: 'Contact' },
+] as const;
 
-function isActive(pathname: string, href: string) {
-  if (href === '/') return pathname === '/';
-  return pathname === href || pathname.startsWith(`${href}/`);
+type SectionId = (typeof NAV)[number]['id'];
+
+const SECTION_IDS: SectionId[] = NAV.slice(1).map((n) => n.id);
+
+/* A section counts as active once its top edge reaches just below the sticky header (92px + 48px). */
+const ACTIVE_OFFSET = 140;
+
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+}
+
+function sectionAtViewport(): SectionId {
+  let current: SectionId = 'home';
+  for (const id of SECTION_IDS) {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= ACTIVE_OFFSET) current = id;
+  }
+  return current;
+}
+
+function sectionForRoute(pathname: string): SectionId | null {
+  if (pathname === '/') return null;
+  return SECTION_IDS.find((id) => pathname === `/${id}` || pathname.startsWith(`/${id}/`)) ?? null;
 }
 
 export function Navbar({
@@ -36,11 +57,34 @@ export function Navbar({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [spy, setSpy] = useState<SectionId>('home');
+  const isHome = pathname === '/';
+  const activeId: SectionId | null = isHome ? spy : sectionForRoute(pathname);
   const externalCv = /^https?:\/\//i.test(cvHref);
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!isHome) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      setSpy(sectionAtViewport());
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [isHome]);
 
   useEffect(() => {
     if (!open) return;
@@ -59,6 +103,37 @@ export function Navbar({
     };
   }, [open]);
 
+  const goToSection = (id: SectionId) => {
+    if (id === 'home') {
+      window.scrollTo({ top: 0, behavior: scrollBehavior() });
+      window.history.replaceState(null, '', '/');
+      setSpy('home');
+      return;
+    }
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    window.history.replaceState(null, '', `/#${id}`);
+  };
+
+  const handleNav = (event: MouseEvent<HTMLAnchorElement>, id: SectionId) => {
+    if (!isHome) {
+      setOpen(false);
+      return; // let the link navigate to /#section; HashScroll finishes the scroll on the home page
+    }
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (open) {
+      // Close the drawer first so the page unlocks and the layout settles before measuring.
+      setOpen(false);
+      requestAnimationFrame(() => requestAnimationFrame(() => goToSection(id)));
+    } else {
+      goToSection(id);
+    }
+  };
+
+  const current = (id: SectionId) => (activeId === id ? (isHome ? 'location' : 'page') : undefined);
+
   return (
     <header className="sticky top-0 z-50 border-b border-[#1c1b19]/10 bg-[#f7f4ee]/92 backdrop-blur-xl">
       <div className="mx-auto flex h-[72px] max-w-[1334px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[92px] lg:px-[52px]">
@@ -74,12 +149,13 @@ export function Navbar({
 
         <nav className="hidden h-full items-center gap-5 xl:gap-8 lg:flex" aria-label="Main">
           {NAV.map((item) => {
-            const active = isActive(pathname, item.href);
+            const active = activeId === item.id;
             return (
               <Link
-                key={item.href}
+                key={item.id}
                 href={item.href}
-                aria-current={active ? 'page' : undefined}
+                onClick={(e) => handleNav(e, item.id)}
+                aria-current={current(item.id)}
                 className={cn(
                   'relative flex h-full items-center whitespace-nowrap text-[14px] font-medium transition-colors xl:text-[14.5px]',
                   active ? 'font-semibold text-[#141518]' : 'text-[#2b2b2e] hover:text-[#141518]',
@@ -125,12 +201,13 @@ export function Navbar({
           <nav className="mx-auto grid max-h-[calc(100dvh-72px)] max-w-[1334px] overflow-y-auto px-5 py-4 sm:px-8" aria-label="Mobile">
             <ul className="divide-y divide-[#1c1b19]/10">
               {NAV.map((item) => {
-                const active = isActive(pathname, item.href);
+                const active = activeId === item.id;
                 return (
-                  <li key={item.href}>
+                  <li key={item.id}>
                     <Link
                       href={item.href}
-                      aria-current={active ? 'page' : undefined}
+                      onClick={(e) => handleNav(e, item.id)}
+                      aria-current={current(item.id)}
                       className={cn(
                         'flex items-center justify-between py-3.5 text-[17px] font-medium transition-colors',
                         active ? 'font-semibold text-[#a27e55]' : 'text-[#1c1b19] hover:text-[#a27e55]',

@@ -110,7 +110,7 @@ export function RepoExplorer({ repos }: { repos: RepoRow[] }) {
       ) : (
         <ul className="mt-2 border-t border-site-line">
           {filtered.map((repo) => (
-            <li key={repo.fullName} className="border-b border-site-line2 py-5">
+            <li key={repo.fullName} className="border-b border-site-line2 py-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -128,9 +128,8 @@ export function RepoExplorer({ repos }: { repos: RepoRow[] }) {
                       </Link>
                     ) : null}
                   </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-site-ink2">{repo.description || 'No description provided in the repository.'}</p>
-                  {repo.readmeExcerpt ? <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-site-muted">{repo.readmeExcerpt}</p> : null}
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-site-muted">
+                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-site-ink2">{repo.description || 'No description provided in the repository.'}</p>
+                  <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-site-muted">
                     {repo.language ? (
                       <span className="inline-flex items-center gap-1.5">
                         <span className="size-2.5 rounded-full" style={{ background: languageColor(repo.language) }} />

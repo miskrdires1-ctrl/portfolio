@@ -1,5 +1,6 @@
 import { Navbar } from '@/components/site/navbar';
 import { Footer } from '@/components/site/footer';
+import { HashScroll } from '@/components/site/hash-scroll';
 import { MobileCta } from '@/components/site/mobile-cta';
 import { cvHref, getSettings } from '@/lib/settings';
 
@@ -22,6 +23,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         cvHref={cvHref(settings)}
         contactEmail={settings.contact_email}
       />
+      <HashScroll />
       <main id="main" className="flex-1 pb-20 md:pb-0">
         {children}
       </main>
