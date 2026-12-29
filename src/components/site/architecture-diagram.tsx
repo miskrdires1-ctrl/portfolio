@@ -983,7 +983,7 @@ export function ArchitectureDiagram({
             </div>
           </div>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#4a473f]">{currentStep.detail}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div className="arch-steps mt-3 flex flex-wrap items-center gap-1.5">
             {flow.steps.map((s, i) => (
               <button
                 key={i}

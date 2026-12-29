@@ -1,12 +1,11 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronUp, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal, X } from 'lucide-react';
 import { ArchitectureDiagram } from '@/components/site/architecture-diagram';
 import { ProjectCover } from '@/components/site/project-cover';
-import { ProjectInlineDetail } from '@/components/site/project-inline-detail';
 import { ScreenshotGallery, type GalleryShot } from '@/components/site/screenshot-gallery';
 import {
   CATEGORIES,
@@ -29,23 +28,6 @@ const ctaPrimary =
 const ctaOutline =
   'inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[rgba(28,27,25,0.2)] bg-white/60 px-4 text-[13px] font-semibold text-[#1c1b19] transition-colors hover:border-[#141518] hover:bg-white';
 
-function statusTone(status: string) {
-  if (status === 'LIVE') return 'border-[#2f7a57]/30 bg-[#2f7a57]/10 text-[#23603f]';
-  if (status === 'SHIPPED') return 'border-[#a27e55]/35 bg-[#a27e55]/12 text-[#7c5d38]';
-  if (status === 'PROTOTYPE') return 'border-[#a8701c]/35 bg-[#a8701c]/10 text-[#8a5a12]';
-  return 'border-[rgba(28,27,25,0.16)] bg-[#f1ede4] text-[#7a756c]';
-}
-
-function StatusChip({ status }: { status: string }) {
-  const label = status.charAt(0) + status.slice(1).toLowerCase();
-  return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.08em]', statusTone(status))}>
-      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
-      {label}
-    </span>
-  );
-}
-
 function isCategory(v: string | null): v is CategoryId {
   return v !== null && CATEGORIES.some((c) => c.id === v);
 }
@@ -54,23 +36,129 @@ function isStack(v: string | null): v is string {
   return v !== null && STACK_FILTERS.some((s) => s.id === v);
 }
 
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+}
+
+function WorkCard({
+  project: p,
+  variant,
+  anchorId,
+}: {
+  project: CatalogProject;
+  variant: 'carousel' | 'grid';
+  anchorId?: string;
+}) {
+  const thumb = p.shots[0];
+  const isGrid = variant === 'grid';
+  return (
+    <article
+      id={anchorId}
+      data-project-card={p.slug}
+      className={cn(
+        'group scroll-mt-28 rounded-[18px] border border-[rgba(28,27,25,0.1)] bg-white shadow-[0_22px_56px_-46px_rgba(40,32,20,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(162,126,85,0.45)] hover:shadow-[0_30px_64px_-42px_rgba(40,32,20,0.42)]',
+        isGrid ? 'flex flex-col overflow-hidden' : 'flex w-[min(86vw,440px)] shrink-0 snap-start gap-4 p-3.5',
+      )}
+    >
+      <Link
+        href={`/projects/${p.slug}`}
+        aria-label={`Open case study: ${p.title}`}
+        tabIndex={-1}
+        className={cn(
+          'relative block shrink-0 overflow-hidden bg-[#f1ede4]',
+          isGrid
+            ? 'aspect-[16/10] w-full border-b border-[rgba(28,27,25,0.08)]'
+            : 'aspect-[4/3] w-[122px] self-start rounded-[13px] border border-[rgba(28,27,25,0.08)] sm:w-[148px]',
+        )}
+      >
+        {thumb ? (
+          <Image
+            src={thumb.url}
+            alt={thumb.caption || `${p.title} screenshot`}
+            width={1280}
+            height={800}
+            sizes={isGrid ? '(min-width: 1280px) 380px, (min-width: 640px) 46vw, 100vw' : '(min-width: 640px) 148px, 122px'}
+            className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <ProjectCover
+            title={p.title}
+            category={p.storedCategory}
+            seed={p.slug}
+            repoPath={p.githubRepo}
+            tech={p.stack}
+            className="size-full transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+        )}
+      </Link>
+
+      <div className={cn('min-w-0', isGrid ? 'flex flex-1 flex-col p-5' : 'flex flex-1 flex-col')}>
+        <h3 className="site-heading text-[15.5px] leading-[1.25] text-[#141518] sm:text-[16.5px]">
+          <Link href={`/projects/${p.slug}`} className="transition-colors hover:text-[#8a6a45]">
+            {p.title}
+          </Link>
+        </h3>
+        <p className="mt-1 text-[11.5px] font-medium leading-snug text-[#8a6a45]">{p.tagline}</p>
+
+        {p.features.length > 0 ? (
+          <ul className="mt-2.5 space-y-1 text-[11px] leading-[1.5] text-[#4a473f]" aria-label="Key features">
+            {p.features.slice(0, 3).map((f) => (
+              <li key={f} className="flex gap-1.5">
+                <span aria-hidden="true" className="mt-[0.58em] size-1 shrink-0 rounded-full bg-[#8a6a45]" />
+                <span className="line-clamp-2">{f}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1.5 pt-3">
+          {p.liveUrl ? (
+            <>
+              <a
+                href={p.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                data-action="live"
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-[#141518] px-2.5 text-[11.5px] font-semibold text-[#f7f4ee] transition-colors hover:bg-[#2b2c30]"
+              >
+                Live Demo <ArrowRight className="size-3" aria-hidden="true" />
+              </a>
+              <span aria-hidden="true" className="text-[#b3a892]">
+                ·
+              </span>
+            </>
+          ) : null}
+          <Link
+            href={`/projects/${p.slug}`}
+            data-action="details"
+            className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#1c1b19] transition-colors hover:text-[#8a6a45]"
+          >
+            Details <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
   const [category, setCategory] = useState<CategoryId>('all');
   const [stack, setStack] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<string | null>(null);
   const [stackOpen, setStackOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [arrows, setArrows] = useState({ prev: false, next: false });
   const [restored, setRestored] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
-  const scrollToDetails = useCallback((slug: string) => {
-    const el = document.getElementById(`details-${slug}`);
+  const scrollToSlug = useCallback((slug: string) => {
+    const el = document.getElementById(slug);
     if (!el) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    el.scrollIntoView({ behavior: scrollBehavior(), block: 'center', inline: 'center' });
   }, []);
 
   // Restore the previous selection (URL first, then the session copy kept when leaving for a case study)
-  // and open a #slug deep link to a project's inline details.
+  // and make sure a #slug deep link is visible before scrolling to it.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     let nextCategory: CategoryId = 'all';
@@ -93,11 +181,9 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
       }
     }
 
-    let nextExpanded: string | null = null;
     const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
     const target = hash ? items.find((p) => p.slug === hash) : undefined;
     if (target) {
-      nextExpanded = target.slug;
       const hidden =
         (nextCategory !== 'all' && !target.categories.includes(nextCategory)) ||
         (nextStack !== null && !stackMatches(target.stack, nextStack));
@@ -109,9 +195,8 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
 
     setCategory(nextCategory);
     setStack(nextStack);
-    setExpanded(nextExpanded);
     setRestored(true);
-    if (nextExpanded) window.setTimeout(() => scrollToDetails(nextExpanded), 120);
+    if (target) window.setTimeout(() => scrollToSlug(target.slug), 150);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -131,26 +216,15 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
     }
   }, [category, stack, restored]);
 
-  // Keep the #slug anchor in the URL in sync with the open inline details.
-  useEffect(() => {
-    if (!restored) return;
-    const url = new URL(window.location.href);
-    window.history.replaceState(null, '', `${url.pathname}${url.search}${expanded ? `#${expanded}` : ''}`);
-  }, [expanded, restored]);
-
-  // Follow hash changes (pasted URL, in-page link, back/forward) to open the matching project's details.
+  // Follow hash changes (pasted URL, in-page link, back/forward) to reveal and scroll to a project.
   useEffect(() => {
     const onHash = () => {
       const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
       const target = hash ? items.find((p) => p.slug === hash) : undefined;
-      if (!target) {
-        setExpanded(null);
-        return;
-      }
+      if (!target) return;
       setCategory((prev) => (prev !== 'all' && !target.categories.includes(prev) ? 'all' : prev));
       setStack((prev) => (prev !== null && !stackMatches(target.stack, prev) ? null : prev));
-      setExpanded(target.slug);
-      window.setTimeout(() => scrollToDetails(target.slug), 120);
+      window.setTimeout(() => scrollToSlug(target.slug), 120);
     };
     window.addEventListener('hashchange', onHash);
     window.addEventListener('popstate', onHash);
@@ -158,7 +232,7 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
       window.removeEventListener('hashchange', onHash);
       window.removeEventListener('popstate', onHash);
     };
-  }, [items, scrollToDetails]);
+  }, [items, scrollToSlug]);
 
   useEffect(() => {
     if (!stackOpen) return;
@@ -204,12 +278,56 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
   }, [categoryScoped]);
 
   const featured = useMemo(() => filtered.find((p) => p.featured) ?? null, [filtered]);
-  const gridItems = useMemo(() => (featured ? filtered.filter((p) => p.slug !== featured.slug) : filtered), [filtered, featured]);
+  const carouselItems = useMemo(
+    () => (featured ? filtered.filter((p) => p.slug !== featured.slug) : filtered),
+    [filtered, featured],
+  );
 
-  // Close the inline details when the active filters hide that project.
+  const syncArrows = useCallback(() => {
+    const el = carouselRef.current;
+    if (!el) {
+      setArrows((p) => (p.prev || p.next ? { prev: false, next: false } : p));
+      return;
+    }
+    const max = el.scrollWidth - el.clientWidth;
+    const prev = el.scrollLeft > 4;
+    const next = max > 4 && el.scrollLeft < max - 4;
+    setArrows((p) => (p.prev === prev && p.next === next ? p : { prev, next }));
+  }, []);
+
+  // Track carousel overflow so the prev/next controls and floating arrow stay truthful.
   useEffect(() => {
-    if (expanded && !filtered.some((p) => p.slug === expanded)) setExpanded(null);
-  }, [expanded, filtered]);
+    if (showAll) return;
+    const el = carouselRef.current;
+    if (!el) {
+      syncArrows();
+      return;
+    }
+    syncArrows();
+    el.addEventListener('scroll', syncArrows, { passive: true });
+    window.addEventListener('resize', syncArrows);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(syncArrows) : null;
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', syncArrows);
+      window.removeEventListener('resize', syncArrows);
+      ro?.disconnect();
+    };
+  }, [showAll, carouselItems.length, syncArrows]);
+
+  // A new filter starts the carousel from the first card.
+  useEffect(() => {
+    carouselRef.current?.scrollTo({ left: 0 });
+  }, [category, stack]);
+
+  const scrollCarousel = useCallback((dir: number) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>('[data-project-card]');
+    const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 16;
+    const step = card ? card.offsetWidth + gap : Math.round(el.clientWidth * 0.8);
+    el.scrollBy({ left: dir * step, behavior: scrollBehavior() });
+  }, []);
 
   const activeStackLabel = stack ? (STACK_FILTERS.find((s) => s.id === stack)?.label ?? stack) : null;
 
@@ -218,15 +336,6 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
     setStack(null);
     setStackOpen(false);
   }, []);
-
-  const toggleDetails = useCallback(
-    (slug: string) => {
-      const next = expanded === slug ? null : slug;
-      setExpanded(next);
-      if (next) window.setTimeout(() => scrollToDetails(next), 80);
-    },
-    [expanded, scrollToDetails],
-  );
 
   return (
     <div>
@@ -243,11 +352,11 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
                 aria-pressed={active}
                 data-filter-category={c.id}
                 className={cn(
-                  'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all',
+                  'inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all',
                   active ? pillActive : pillIdle,
                 )}
               >
-                {c.label}
+                {c.id === 'all' ? 'All Projects' : c.label}
                 <span className={cn('tabular font-mono text-[11.5px] font-medium', active ? 'text-[#f7f4ee]/70' : 'text-[#7a756c]')}>({categoryCounts[c.id] ?? 0})</span>
               </button>
             );
@@ -262,11 +371,13 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
             aria-haspopup="listbox"
             data-filter-stack-toggle
             className={cn(
-              'inline-flex h-10 w-full items-center justify-between gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all lg:w-auto lg:justify-center',
-              stack ? pillActive : pillIdle,
+              'inline-flex h-9 w-full items-center justify-between gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all lg:w-auto lg:justify-center',
+              stack
+                ? pillActive
+                : 'border-transparent bg-transparent text-[#4a473f] hover:border-[rgba(28,27,25,0.16)] hover:bg-white/70 hover:text-[#141518]',
             )}
           >
-            <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+            {!stack ? <SlidersHorizontal className="size-3.5 lg:hidden" aria-hidden="true" /> : null}
             {activeStackLabel ? `Stack: ${activeStackLabel}` : 'Filter by Stack'}
             <ChevronDown className={cn('size-3.5 transition-transform', stackOpen && 'rotate-180')} aria-hidden="true" />
           </button>
@@ -351,7 +462,7 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
       )}
 
       {filtered.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-[rgba(28,27,25,0.18)] bg-white/60 px-6 py-14 text-center" data-empty-state>
+        <div className="mt-6 rounded-2xl border border-dashed border-[rgba(28,27,25,0.18)] bg-white/60 px-6 py-14 text-center" data-empty-state>
           <p className="site-heading text-[22px] text-[#1c1b19]">No projects match these filters</p>
           <p className="mx-auto mt-2 max-w-[46ch] text-[14px] leading-relaxed text-[#7a756c]">
             {activeStackLabel
@@ -366,193 +477,153 @@ export function ProjectsExplorer({ items }: { items: CatalogProject[] }) {
 
       {/* Featured case study */}
       {featured ? (
-        <Fragment>
         <article
           id={featured.slug}
           data-featured={featured.slug}
-          className="mt-8 grid scroll-mt-28 gap-7 overflow-hidden rounded-[26px] border border-[rgba(28,27,25,0.1)] bg-white p-5 shadow-[0_36px_80px_-52px_rgba(40,32,20,0.45)] sm:p-7 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-8 lg:p-8"
+          className={cn(
+            'mt-6 grid scroll-mt-28 gap-7 overflow-hidden rounded-[20px] border border-[rgba(28,27,25,0.1)] bg-white p-5 shadow-[0_32px_76px_-54px_rgba(40,32,20,0.5)] sm:p-7 lg:gap-8 lg:p-8',
+            featured.shots.length > 0
+              ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)_minmax(0,1.15fr)]'
+              : 'lg:grid-cols-[minmax(0,0.94fr)_minmax(0,1.06fr)]',
+          )}
         >
-          <div className="min-w-0">
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8a6a45]">
-              <span>Featured case study</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[#7a756c]">{featured.categories.map((c) => CATEGORY_LABEL[c]).join(' · ')}</span>
+          <div className="flex min-w-0 flex-col">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#8a6a45]">
+              Featured case study <span className="mx-1 text-[#b3a892]" aria-hidden="true">·</span>
+              <span className="text-[#7a756c]">{CATEGORY_LABEL[featured.categories[0] ?? 'web']}</span>
             </p>
-            <h2 className="hero-serif mt-3 text-[34px] leading-[1.02] text-[#141518] sm:text-[42px]">{featured.title}</h2>
-            <p className="site-heading mt-2 text-[17px] leading-[1.35] text-[#8a6a45] sm:text-[19px]">{featured.tagline}</p>
-            <p className="mt-4 max-w-[58ch] text-[14.5px] leading-[1.7] text-[#4a473f]">{featured.summary}</p>
+            <h2 className="hero-serif mt-2.5 text-[27px] leading-[1.07] text-[#141518] sm:text-[31px] lg:text-[33px]">{featured.title}</h2>
+            {featured.tagline ? <p className="mt-1.5 text-[14px] font-medium leading-snug text-[#8a6a45]">{featured.tagline}</p> : null}
 
-            {featured.shots.length > 0 ? (
-              <div className="mt-6">
-                <ScreenshotGallery
-                  shots={featured.shots.map<GalleryShot>((s) => ({ id: s.id, url: s.url, caption: s.caption ?? '' }))}
-                />
-              </div>
-            ) : null}
+            {featured.features.length > 0 ? (
+              <ul className="mt-4 space-y-1.5 text-[13px] leading-[1.55] text-[#4a473f]" aria-label="Key features">
+                {featured.features.slice(0, 3).map((f) => (
+                  <li key={f} className="flex gap-2">
+                    <span aria-hidden="true" className="mt-[0.6em] size-1 shrink-0 rounded-full bg-[#1c1b19]" />
+                    <span className="line-clamp-2">{f}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 max-w-[58ch] text-[14px] leading-[1.65] text-[#4a473f]">{featured.summary}</p>
+            )}
 
-            <div className="mt-6 border-l-2 border-[#c9a97f] pl-4">
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#7a756c]">My contribution</p>
-              <p className="mt-1.5 max-w-[58ch] text-[14px] leading-[1.65] text-[#1c1b19]">{featured.contribution}</p>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-5">
               {featured.liveUrl ? (
                 <a href={featured.liveUrl} target="_blank" rel="noreferrer" className={ctaPrimary} data-action="live">
                   Live Demo <ArrowRight className="size-3.5" aria-hidden="true" />
                 </a>
               ) : null}
-              <button
-                type="button"
-                onClick={() => toggleDetails(featured.slug)}
-                aria-expanded={expanded === featured.slug}
-                aria-controls={expanded === featured.slug ? `details-${featured.slug}` : undefined}
-                data-action="details"
-                className={cn(
-                  'inline-flex h-10 items-center justify-center gap-1.5 rounded-full border px-4 text-[13px] font-semibold transition-colors',
-                  expanded === featured.slug
-                    ? 'border-[#141518] bg-[#141518] text-[#f7f4ee] hover:bg-[#2b2c30]'
-                    : 'border-[rgba(28,27,25,0.2)] bg-white/60 text-[#1c1b19] hover:border-[#141518] hover:bg-white',
-                )}
-              >
-                {expanded === featured.slug ? 'Hide Details' : 'View Details'}
-                {expanded === featured.slug ? (
-                  <ChevronUp className="size-3.5" aria-hidden="true" />
-                ) : (
-                  <ChevronDown className="size-3.5" aria-hidden="true" />
-                )}
-              </button>
-              {featured.repoUrl ? (
-                <a href={featured.repoUrl} target="_blank" rel="noreferrer" className={ctaOutline} data-action="github">
-                  View on GitHub <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                </a>
-              ) : null}
-              <Link href={`/projects/${featured.slug}`} className="inline-flex h-10 items-center gap-1.5 px-2 text-[13px] font-semibold text-[#1c1b19] underline decoration-[#c9a97f] decoration-2 underline-offset-[6px] transition-colors hover:text-[#8a6a45]" data-action="case-study">
-                Read Case Study <ArrowRight className="size-3.5" aria-hidden="true" />
+              <Link href={`/projects/${featured.slug}`} className={ctaOutline} data-action="case-study">
+                View Case Study <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>
           </div>
 
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#7a756c]">
-              <span className="size-1.5 rounded-full bg-[#a27e55]" aria-hidden="true" />
-              System architecture flow
-            </p>
-            <div className="mt-3">
-              <ArchitectureDiagram data={featured.architecture} autoPlay compact />
+          {featured.shots.length > 0 ? (
+            <div className="min-w-0" data-featured-screenshots>
+              <p className="text-[12px] font-semibold text-[#1c1b19]">Screenshots</p>
+              <div className="mt-3">
+                <ScreenshotGallery
+                  shots={featured.shots.slice(0, 2).map<GalleryShot>((s) => ({ id: s.id, url: s.url, caption: s.caption ?? '' }))}
+                />
+              </div>
             </div>
-            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies">
-              {featured.stack.map((t) => (
-                <li key={t} className="rounded-full border border-[rgba(28,27,25,0.12)] bg-[#faf8f3] px-2.5 py-1 font-mono text-[11px] text-[#4a473f]">
-                  {t}
-                </li>
-              ))}
-            </ul>
+          ) : null}
+
+          <div className="pf-featured-diagram flex min-w-0 flex-col" data-featured-diagram>
+            <p className="text-[12px] font-semibold text-[#1c1b19]">System Architecture Flow</p>
+            <div className="mt-3 flex flex-1 flex-col justify-between gap-3">
+              <ArchitectureDiagram data={featured.architecture} autoPlay compact hideNotes />
+              {featured.stack.length > 0 ? (
+                <p className="font-mono text-[10.5px] leading-[1.6] text-[#7a756c]">{featured.stack.join(' · ')}</p>
+              ) : null}
+            </div>
           </div>
         </article>
-        {expanded === featured.slug ? (
-          <ProjectInlineDetail project={featured} onClose={() => setExpanded(null)} hideScreenshots className="mt-5" />
-        ) : null}
-        </Fragment>
       ) : null}
 
-      {/* Catalogue grid */}
-      {gridItems.length > 0 ? (
-        <section aria-labelledby="selected-works" className="mt-14">
-          <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8a6a45]">Selected works</p>
-              <h2 id="selected-works" className="hero-serif mt-1.5 text-[28px] leading-tight text-[#141518] sm:text-[34px]">
-                All Selected Works
-              </h2>
+      {/* More selected works — horizontal carousel, with an in-page View All grid */}
+      {carouselItems.length > 0 ? (
+        <section aria-labelledby="more-works" className="mt-12" data-more-works>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="more-works" className="site-heading text-[21px] leading-tight text-[#141518] sm:text-[23px]">
+              {featured ? 'More Selected Works' : 'Selected Works'}
+            </h2>
+            <div className="flex items-center gap-3">
+              {!showAll ? (
+                <div className="flex items-center gap-1.5" role="group" aria-label="Scroll project cards">
+                  <button
+                    type="button"
+                    onClick={() => scrollCarousel(-1)}
+                    disabled={!arrows.prev}
+                    aria-label="Show previous projects"
+                    data-carousel-prev
+                    className="grid size-8 place-items-center rounded-full border border-[rgba(28,27,25,0.18)] text-[#1c1b19] transition-colors hover:border-[#141518] hover:bg-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-[rgba(28,27,25,0.18)] disabled:hover:bg-transparent"
+                  >
+                    <ChevronLeft className="size-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollCarousel(1)}
+                    disabled={!arrows.next}
+                    aria-label="Show more projects"
+                    data-carousel-next
+                    className="grid size-8 place-items-center rounded-full border border-[rgba(28,27,25,0.18)] text-[#1c1b19] transition-colors hover:border-[#141518] hover:bg-white disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-[rgba(28,27,25,0.18)] disabled:hover:bg-transparent"
+                  >
+                    <ChevronRight className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+              ) : null}
+              {!showAll ? <span aria-hidden="true" className="h-4 w-px bg-[rgba(28,27,25,0.14)]" /> : null}
+              <button
+                type="button"
+                onClick={() => setShowAll((v) => !v)}
+                aria-expanded={showAll}
+                aria-controls="more-works-collection"
+                data-view-all
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1c1b19] transition-colors hover:text-[#8a6a45]"
+              >
+                {showAll ? 'Show Less' : `View All (${filtered.length})`}
+                <ArrowRight className={cn('size-3.5 transition-transform', showAll && '-rotate-90')} aria-hidden="true" />
+              </button>
             </div>
-            <p className="text-[13px] text-[#7a756c]">
-              {filtered.length} project{filtered.length === 1 ? '' : 's'} in view
-            </p>
           </div>
 
-          <div className="mt-6 grid grid-flow-row-dense gap-5 sm:grid-cols-2 xl:grid-cols-3" data-project-grid>
-            {gridItems.map((p) => {
-              const thumb = p.shots[0];
-              const open = expanded === p.slug;
-              return (
-                <Fragment key={p.slug}>
-                <article
-                  id={p.slug}
-                  data-project-card={p.slug}
-                  className="group flex scroll-mt-28 flex-col overflow-hidden rounded-[22px] border border-[rgba(28,27,25,0.1)] bg-white shadow-[0_24px_60px_-46px_rgba(40,32,20,0.4)] transition-all duration-300 hover:-translate-y-1 hover:border-[rgba(162,126,85,0.45)] hover:shadow-[0_32px_70px_-40px_rgba(40,32,20,0.45)]"
+          <div id="more-works-collection">
+            {showAll ? (
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" data-project-grid>
+                {filtered.map((p) => (
+                  <WorkCard key={p.slug} project={p} variant="grid" anchorId={p.slug === featured?.slug ? undefined : p.slug} />
+                ))}
+              </div>
+            ) : (
+              <div className="relative mt-5">
+                <div
+                  ref={carouselRef}
+                  data-carousel
+                  role="group"
+                  aria-label="Selected works carousel"
+                  tabIndex={0}
+                  className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-5 sm:px-0"
                 >
-                  <Link href={`/projects/${p.slug}`} className="relative block aspect-[16/10] overflow-hidden bg-[#f1ede4]" aria-label={`Open case study: ${p.title}`} tabIndex={-1}>
-                    {thumb ? (
-                      <Image
-                        src={thumb.url}
-                        alt={thumb.caption || `${p.title} screenshot`}
-                        width={1280}
-                        height={800}
-                        sizes="(min-width: 1280px) 380px, (min-width: 640px) 46vw, 100vw"
-                        className="size-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    ) : (
-                      <ProjectCover
-                        title={p.title}
-                        category={p.storedCategory}
-                        seed={p.slug}
-                        repoPath={p.githubRepo}
-                        tech={p.stack}
-                        className="size-full transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    )}
-                  </Link>
-
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#8a6a45]">{CATEGORY_LABEL[p.categories[0] ?? 'web']}</span>
-                      <StatusChip status={p.status} />
-                      {p.year ? <span className="font-mono text-[11px] text-[#7a756c]">{p.year}</span> : null}
-                    </div>
-                    <h3 className="site-heading mt-2.5 text-[21px] leading-[1.2] text-[#141518]">{p.title}</h3>
-                    <p className="mt-1 text-[13px] font-medium leading-snug text-[#8a6a45]">{p.tagline}</p>
-                    <p className="mt-2.5 line-clamp-3 text-[13.5px] leading-[1.6] text-[#4a473f]">{p.summary}</p>
-                    <p className="mt-3 truncate font-mono text-[11px] text-[#7a756c]" title={p.stack.join(' · ')}>
-                      {p.stack.slice(0, 4).join(' · ')}
-                      {p.stack.length > 4 ? ` +${p.stack.length - 4}` : ''}
-                    </p>
-
-                    <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-5">
-                      {p.liveUrl ? (
-                        <a href={p.liveUrl} target="_blank" rel="noreferrer" className={cn(ctaPrimary, 'h-9 px-3.5 text-[12.5px]')} data-action="live">
-                          Live Demo <ArrowRight className="size-3.5" aria-hidden="true" />
-                        </a>
-                      ) : null}
-                      <button
-                        type="button"
-                        onClick={() => toggleDetails(p.slug)}
-                        aria-expanded={open}
-                        aria-controls={open ? `details-${p.slug}` : undefined}
-                        data-action="details"
-                        className={cn(
-                          'inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[12.5px] font-semibold transition-colors',
-                          open
-                            ? 'border-[#141518] bg-[#141518] text-[#f7f4ee]'
-                            : 'border-[rgba(28,27,25,0.16)] text-[#1c1b19] hover:border-[#141518] hover:bg-[#141518] hover:text-[#f7f4ee]',
-                        )}
-                      >
-                        {open ? 'Hide Details' : 'View Details'}
-                        {open ? <ChevronUp className="size-3.5" aria-hidden="true" /> : <ChevronDown className="size-3.5" aria-hidden="true" />}
-                      </button>
-                      {p.repoUrl ? (
-                        <a href={p.repoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#4a473f] transition-colors hover:text-[#141518]" data-action="github">
-                          GitHub <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                        </a>
-                      ) : null}
-                    </div>
-                  </div>
-                </article>
-                {open ? (
-                  <ProjectInlineDetail project={p} onClose={() => setExpanded(null)} className="sm:col-span-2 xl:col-span-3" />
+                  {carouselItems.map((p) => (
+                    <WorkCard key={p.slug} project={p} variant="carousel" anchorId={p.slug} />
+                  ))}
+                </div>
+                {arrows.next ? (
+                  <button
+                    type="button"
+                    onClick={() => scrollCarousel(1)}
+                    aria-label="Scroll to more projects"
+                    data-carousel-more
+                    className="absolute right-1 top-1/2 hidden size-10 -translate-y-1/2 place-items-center rounded-full border border-[rgba(28,27,25,0.14)] bg-white text-[#1c1b19] shadow-[0_16px_34px_-14px_rgba(40,32,20,0.5)] transition-transform hover:scale-105 sm:grid"
+                  >
+                    <ArrowRight className="size-4" aria-hidden="true" />
+                  </button>
                 ) : null}
-                </Fragment>
-              );
-            })}
+              </div>
+            )}
           </div>
         </section>
       ) : null}

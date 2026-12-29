@@ -12,14 +12,14 @@ import { ogImage } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Projects — Selected Work & Case Studies',
+  title: 'Projects & Case Studies',
   description:
-    'Selected work and case studies: web platforms, Android applications and business systems — each with its own interactive architecture diagram, contribution record and live links.',
+    'Web platforms, Android applications, and enterprise digital systems designed with clean architecture — each with its own interactive architecture diagram and live links.',
   alternates: { canonical: '/projects' },
   openGraph: {
     images: [ogImage],
-    title: 'Projects — Selected Work & Case Studies',
-    description: 'Web platforms, Android applications and business systems, each documented with an interactive architecture diagram.',
+    title: 'Projects & Case Studies',
+    description: 'Web platforms, Android applications, and enterprise digital systems designed with clean architecture.',
     url: '/projects',
   },
 };
@@ -49,16 +49,14 @@ export default async function ProjectsPage() {
           </ol>
         </nav>
 
-        <header className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:items-end lg:gap-10">
-          <div>
-            <h1 className="hero-serif text-[40px] leading-[1.02] text-[#141518] sm:text-[52px] lg:text-[58px]">Selected Work &amp; Case Studies</h1>
-          </div>
-          <p className="max-w-[48ch] text-[14.5px] leading-[1.7] text-[#4a473f] lg:pb-2">
-            Web platforms, Android applications, and business systems — each shown with its real stack, its own interactive system architecture diagram, and the exact links that exist today.
+        <header className="mt-4">
+          <h1 className="hero-serif text-[38px] leading-[1.03] text-[#141518] sm:text-[46px] lg:text-[52px]">Projects &amp; Case Studies</h1>
+          <p className="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-[#4a473f]">
+            Web platforms, Android applications, and enterprise digital systems designed with clean architecture.
           </p>
         </header>
 
-        <section id="case-studies" className="mt-8 scroll-mt-24" aria-label="Project catalogue">
+        <section id="case-studies" className="mt-6 scroll-mt-24" aria-label="Project catalogue">
           {items.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-[rgba(28,27,25,0.18)] bg-white/60 px-6 py-12 text-center text-sm text-[#7a756c]">
               No projects are published yet.

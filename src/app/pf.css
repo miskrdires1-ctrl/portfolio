@@ -183,7 +183,7 @@
   cursor: grabbing;
 }
 .arch-viewport-compact {
-  height: clamp(300px, 42vw, 430px);
+  height: clamp(210px, 22vw, 250px);
 }
 .arch-viewport-full {
   height: clamp(330px, 48vw, 580px);
@@ -575,4 +575,52 @@
   display: grid;
   gap: 10px;
   margin-top: 10px;
+}
+
+/* Featured-card diagram (3-column case-study card): tighter chrome so the card stays compact */
+.pf-featured-diagram .arch-root {
+  padding: 10px;
+  gap: 8px;
+  border-radius: 16px;
+}
+.pf-featured-diagram .arch-narration {
+  padding: 10px 12px;
+}
+.pf-featured-diagram .arch-steps {
+  display: none;
+}
+@container (max-width: 460px) {
+  .pf-featured-diagram .arch-toolbar .arch-btn span {
+    display: none;
+  }
+  .pf-featured-diagram .arch-toolbar .arch-btn {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .pf-featured-diagram .arch-select {
+    max-width: 250px;
+    font-size: 12px;
+  }
+}
+
+/* Segment enter transition (src/app/(site)/projects/template.tsx): slides in from the right.
+   No fill-mode on purpose — the transform must be gone after the animation so
+   position: fixed layers (fullscreen architecture diagram) stay viewport-relative. */
+@keyframes pf-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(40px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.pf-page-slide {
+  animation: pf-slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-page-slide {
+    animation: none;
+  }
 }
