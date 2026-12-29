@@ -62,7 +62,7 @@ export function JourneySplit({
   const list = independent.slice(0, compact ? 5 : undefined);
   return (
     <section id="experience" className="scroll-mt-20 border-b border-site-line">
-      <div className="mx-auto max-w-[1240px] px-4 py-20 sm:px-6 sm:py-24">
+      <div className="mx-auto w-full max-w-[1334px] px-5 py-12 sm:px-8 sm:py-16 lg:px-[52px]">
         {heading ? (
         <Reveal className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
@@ -84,13 +84,13 @@ export function JourneySplit({
         ) : null}
 
         <div className={heading ? 'mt-12 grid gap-12 lg:grid-cols-12 lg:gap-14' : 'grid gap-12 lg:grid-cols-12 lg:gap-14'}>
-          <div className="lg:col-span-7">
+          <Reveal className="lg:col-span-7">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-site-accent">Independent Products</h3>
             <p className="mt-2 text-sm text-site-muted">Software I personally initiated, designed and developed.</p>
             {list.length > 0 ? (
               <ol className="mt-6 border-t border-site-line">
-                {list.map((item) => (
-                  <li key={item.id} className="border-b border-site-line py-6">
+                {list.map((item, i) => (
+                  <Reveal key={item.id} as="li" delay={Math.min(i * 0.05, 0.2)} className="border-b border-site-line py-6">
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                       <h4 className="text-[16px] font-semibold leading-snug text-site-ink">{item.role}</h4>
                       <p className="shrink-0 font-mono text-[11.5px] text-site-muted">
@@ -116,21 +116,21 @@ export function JourneySplit({
                         View repository <ArrowUpRight className="size-3.5" />
                       </a>
                     ) : null}
-                  </li>
+                  </Reveal>
                 ))}
               </ol>
             ) : (
               <p className="mt-6 border-t border-site-line pt-6 text-sm text-site-muted">No independent products are published yet.</p>
             )}
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-5">
+          <Reveal className="lg:col-span-5" delay={0.08}>
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-site-accent">Professional Experience</h3>
             <p className="mt-2 text-sm text-site-muted">Employment and organizational roles.</p>
             {employment.length > 0 ? (
               <ol className="mt-6 border-t border-site-line">
-                {employment.map((item) => (
-                  <li key={item.id} className="border-b border-site-line py-6">
+                {employment.map((item, i) => (
+                  <Reveal key={item.id} as="li" delay={Math.min(i * 0.05, 0.2)} className="border-b border-site-line py-6">
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                       <h4 className="text-[16px] font-semibold leading-snug text-site-ink">{item.role}</h4>
                       <p className="shrink-0 font-mono text-[11.5px] text-site-muted">{periodLabel(item)}</p>
@@ -144,18 +144,18 @@ export function JourneySplit({
                         ))}
                       </ul>
                     ) : null}
-                  </li>
+                  </Reveal>
                 ))}
               </ol>
             ) : (
-              <div className="glass-panel mt-6 rounded-lg p-5">
+              <div className="mt-6 rounded-2xl border border-[#1c1b19]/10 bg-white p-5 shadow-[0_26px_60px_-46px_rgba(40,32,20,0.5)]">
                 <p className="text-sm font-medium text-site-ink">No employment or organizational roles are published yet.</p>
                 <p className="mt-2 text-[13px] leading-relaxed text-site-ink2">
                   This column is reserved for verified employment and organizational roles. Until one is added, only the independent products on the left are listed.
                 </p>
               </div>
             )}
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -177,7 +177,7 @@ export function ContactBand({
 }) {
   return (
     <section id="contact" className="scroll-mt-20 border-b border-site-line bg-site-bg-soft">
-      <div className="mx-auto grid max-w-[1240px] gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div className="mx-auto grid w-full max-w-[1334px] gap-8 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-[52px]">
         <Reveal className="lg:col-span-7">
           <SectionLabel>Contact</SectionLabel>
           <h2 className="site-heading mt-4 text-[34px] leading-[1.06] text-site-ink sm:text-[46px]">

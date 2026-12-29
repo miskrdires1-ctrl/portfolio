@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { PageHero, SectionLabel } from '@/components/site/section';
+import { CONTAINER, PageHero, SectionLabel } from '@/components/site/section';
+import { Reveal } from '@/components/site/reveal';
 import { CertificateGallery, type CertItem } from '@/components/site/certificate-gallery';
 import { buttonClass } from '@/components/ui/button';
 import { getCertificates } from '@/lib/queries';
@@ -31,7 +32,7 @@ export default async function CertificatesPage() {
   const others = items.filter((c) => !c.verified);
 
   return (
-    <>
+    <div className="pf-ivory min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-92px)]">
       <PageHero
         eyebrow="Credentials"
         title={
@@ -47,8 +48,8 @@ export default async function CertificatesPage() {
       />
 
       {items.length === 0 ? (
-        <section className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
-          <div className="rounded-lg border border-dashed border-site-line px-6 py-14 text-center">
+        <section className={`${CONTAINER} py-14 sm:py-16`}>
+          <Reveal className="rounded-2xl border border-dashed border-site-line px-6 py-14 text-center">
             <h2 className="site-heading text-[24px] text-site-ink">No certificates published yet</h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-site-muted">
               Only certificates that were actually earned are listed here. Add one in the admin with its issuer, date, credential ID, image and verification
@@ -57,13 +58,13 @@ export default async function CertificatesPage() {
             <Link href="/admin/certificates" className={buttonClass('accent', 'default', 'mt-5')}>
               Add a certificate in admin
             </Link>
-          </div>
+          </Reveal>
         </section>
       ) : (
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
+        <div className={CONTAINER}>
           {verified.length > 0 ? (
-            <section aria-labelledby="verified-heading" className="border-b border-site-line py-14 sm:py-16">
-              <div className="mb-9 max-w-[64ch]">
+            <section aria-labelledby="verified-heading" className="border-b border-site-line py-12 sm:py-16">
+              <Reveal className="mb-9 max-w-[64ch]">
                 <SectionLabel>Verified credentials</SectionLabel>
                 <h2 id="verified-heading" className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[36px]">
                   {verified.length} documents with a working verification link
@@ -72,14 +73,16 @@ export default async function CertificatesPage() {
                   Each link below opens the issuer’s own record. Select a document to preview it and see the exact title, issuer, completion date and credential
                   ID as printed.
                 </p>
-              </div>
-              <CertificateGallery items={verified} label="verified" />
+              </Reveal>
+              <Reveal delay={0.08}>
+                <CertificateGallery items={verified} label="verified" />
+              </Reveal>
             </section>
           ) : null}
 
           {others.length > 0 ? (
-            <section aria-labelledby="others-heading" className="py-14 sm:py-16">
-              <div className="mb-9 max-w-[64ch]">
+            <section aria-labelledby="others-heading" className="py-12 sm:py-16">
+              <Reveal className="mb-9 max-w-[64ch]">
                 <SectionLabel>Awards &amp; other certificates</SectionLabel>
                 <h2 id="others-heading" className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[36px]">
                   {others.length} documents without a public verification link
@@ -88,12 +91,14 @@ export default async function CertificatesPage() {
                   Shown as scanned or issued documents. These are not labelled as verified because the issuing body does not provide a public verification page
                   for them.
                 </p>
-              </div>
-              <CertificateGallery items={others} label="awards" />
+              </Reveal>
+              <Reveal delay={0.08}>
+                <CertificateGallery items={others} label="awards" />
+              </Reveal>
             </section>
           ) : null}
         </div>
       )}
-    </>
+    </div>
   );
 }

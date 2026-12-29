@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
-import { PageHero, SectionLabel } from '@/components/site/section';
+import { CONTAINER, PageHero, SectionLabel } from '@/components/site/section';
+import { Reveal } from '@/components/site/reveal';
 import { ContactBand, JourneySplit, type JourneyItem } from '@/components/site/home-sections';
 import { getExperienceItems, getRepoRows } from '@/lib/queries';
 import { getSettings } from '@/lib/settings';
@@ -34,7 +35,7 @@ export default async function ExperiencePage() {
   const timeline = repos.filter((r) => !r.isProfile && r.pushedAt).slice(0, 10);
 
   return (
-    <>
+    <div className="pf-ivory min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-92px)]">
       <PageHero
         eyebrow="Experience"
         title={
@@ -50,11 +51,11 @@ export default async function ExperiencePage() {
       />
 
       {items.length === 0 ? (
-        <section className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
-          <div className="rounded-lg border border-dashed border-site-line px-6 py-14 text-center">
+        <section className={`${CONTAINER} py-14 sm:py-16`}>
+          <Reveal className="rounded-2xl border border-dashed border-site-line px-6 py-14 text-center">
             <p className="text-base font-semibold text-site-ink">No experience entries published yet</p>
             <p className="mx-auto mt-1 max-w-md text-sm text-site-muted">Experience is maintained from the admin dashboard. Nothing is invented here — entries appear once they are added.</p>
-          </div>
+          </Reveal>
         </section>
       ) : (
         <JourneySplit independent={independent} employment={employment} heading={false} />
@@ -62,25 +63,30 @@ export default async function ExperiencePage() {
 
       {timeline.length > 0 ? (
         <section className="border-b border-site-line">
-          <div className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6 sm:py-20">
-            <div className="max-w-[62ch]">
+          <div className={`${CONTAINER} py-12 sm:py-16`}>
+            <Reveal className="max-w-[62ch]">
               <SectionLabel>Building in public</SectionLabel>
               <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[34px]">Recent repository activity</h2>
               <p className="mt-3.5 text-[15.5px] leading-[1.7] text-site-ink2">
                 The latest push dates straight from the GitHub sync — the most objective record of what is being worked on.
               </p>
-            </div>
+            </Reveal>
             <ul className="mt-8 border-t border-site-line">
-              {timeline.map((repo) => (
-                <li key={repo.fullName} className="border-b border-site-line2">
-                  <a href={repo.htmlUrl} target="_blank" rel="noreferrer" className="group grid gap-2 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-6">
+              {timeline.map((repo, i) => (
+                <Reveal key={repo.fullName} as="li" delay={Math.min(i * 0.04, 0.2)} className="border-b border-site-line2">
+                  <a
+                    href={repo.htmlUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group -mx-4 grid gap-2 rounded-xl px-4 py-4 transition-colors duration-200 hover:bg-white/70 sm:grid-cols-12 sm:items-baseline sm:gap-6"
+                  >
                     <span className="font-mono text-[13.5px] font-semibold text-site-ink transition-colors group-hover:text-site-accent sm:col-span-4">{repo.fullName}</span>
                     <span className="truncate text-[13.5px] text-site-muted sm:col-span-5">{repo.description || 'Public repository'}</span>
                     <span className="text-[12px] text-site-muted sm:col-span-3 sm:text-right">
                       <span className="font-medium text-site-ink2">{formatDate(repo.pushedAt, { day: false })}</span> · {relativeTime(repo.pushedAt)}
                     </span>
                   </a>
-                </li>
+                </Reveal>
               ))}
             </ul>
             <p className="mt-6 inline-flex items-center gap-1.5 text-[13px] text-site-muted">
@@ -95,6 +101,6 @@ export default async function ExperiencePage() {
       ) : null}
 
       <ContactBand email={settings.contact_email} phone={settings.phone} location={settings.location} />
-    </>
+    </div>
   );
 }

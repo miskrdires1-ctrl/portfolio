@@ -4,6 +4,7 @@ import { ChevronRight, RefreshCw } from 'lucide-react';
 import { ProjectsExplorer } from '@/components/site/projects-explorer';
 import { RepoExplorer } from '@/components/site/repo-explorer';
 import { Reveal } from '@/components/site/reveal';
+import { CONTAINER, rise } from '@/components/site/section';
 import { getProfile, getPublishedProjects, getRepoRows } from '@/lib/queries';
 import { buildProjectCatalog } from '@/lib/project-catalog';
 import { relativeTime } from '@/lib/utils';
@@ -31,8 +32,8 @@ export default async function ProjectsPage() {
 
   return (
     <div className="pf-ivory min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-92px)]">
-      <div className="mx-auto max-w-[1240px] px-4 pb-16 pt-7 sm:px-6 sm:pt-9">
-        <nav aria-label="Breadcrumb">
+      <div className={`${CONTAINER} pb-16 pt-7 sm:pt-9`}>
+        <nav aria-label="Breadcrumb" className="hero-rise" style={rise(0)}>
           <ol className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#7a756c]">
             <li>
               <Link href="/" className="transition-colors hover:text-[#141518]">
@@ -49,8 +50,8 @@ export default async function ProjectsPage() {
         </nav>
 
         <header className="mt-4">
-          <h1 className="hero-serif text-[38px] leading-[1.03] text-[#141518] sm:text-[46px] lg:text-[52px]">Projects &amp; Case Studies</h1>
-          <p className="mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-[#4a473f]">
+          <h1 className="hero-serif hero-rise text-[38px] leading-[1.03] text-[#141518] sm:text-[46px] lg:text-[52px]" style={rise(70)}>Projects &amp; Case Studies</h1>
+          <p className="hero-rise mt-3 max-w-[64ch] text-[15px] leading-[1.7] text-[#4a473f]" style={rise(140)}>
             Web platforms, Android applications, and enterprise digital systems designed with clean architecture.
           </p>
         </header>
@@ -67,7 +68,7 @@ export default async function ProjectsPage() {
       </div>
 
       <section id="repositories" className="border-t border-[rgba(28,27,25,0.1)] bg-[#f1ede4]">
-        <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 sm:py-16">
+        <div className={`${CONTAINER} py-14 sm:py-16`}>
           <Reveal className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-[62ch]">
               <p className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#8a6a45]">Repositories</p>

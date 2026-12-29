@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
-import { PageHero } from '@/components/site/section';
+import { CONTAINER, PageHero } from '@/components/site/section';
+import { Reveal } from '@/components/site/reveal';
 import { ContactForm } from '@/components/site/contact-form';
 import { CopyEmailButton } from '@/components/site/copy-email-button';
 import { GithubIcon } from '@/components/site/github-icon';
@@ -56,7 +57,7 @@ export default async function ContactPage() {
   }
 
   return (
-    <>
+    <div className="pf-ivory min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-92px)]">
       <PageHero
         eyebrow="Contact"
         title={
@@ -80,10 +81,10 @@ export default async function ContactPage() {
         </div>
       </PageHero>
 
-      <section className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-6 sm:pt-16">
+      <section className={`${CONTAINER} pb-16 pt-12 sm:pb-20 sm:pt-16`}>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-12 lg:col-span-5">
-            <div>
+            <Reveal>
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">What happens after you submit</h2>
               <ol className="mt-5 border-t border-site-line">
                 {[
@@ -100,9 +101,9 @@ export default async function ContactPage() {
                   </li>
                 ))}
               </ol>
-            </div>
+            </Reveal>
 
-            <div>
+            <Reveal delay={0.06}>
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">Direct links</h2>
               <ul className="mt-4 border-t border-site-line">
                 {links.map((l) => (
@@ -116,7 +117,7 @@ export default async function ContactPage() {
                         {l.icon}
                         <span className="truncate">{l.label}</span>
                       </span>
-                      <ArrowUpRight className="size-4 shrink-0 text-site-muted transition-colors group-hover:text-site-accent" aria-hidden="true" />
+                      <ArrowUpRight className="size-4 shrink-0 text-site-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-site-accent" aria-hidden="true" />
                     </a>
                   </li>
                 ))}
@@ -130,14 +131,14 @@ export default async function ContactPage() {
                 ) : null}
               </ul>
               {settings.contact_intro ? <p className="mt-4 text-[13px] leading-relaxed text-site-muted">{settings.contact_intro}</p> : null}
-            </div>
+            </Reveal>
           </div>
 
-          <div className="lg:col-span-7">
-            <ContactForm />
-          </div>
+          <Reveal className="lg:col-span-7" delay={0.08}>
+            <ContactForm tone="ivory" />
+          </Reveal>
         </div>
       </section>
-    </>
+    </div>
   );
 }

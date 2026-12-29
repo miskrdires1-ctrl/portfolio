@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
+import { CARD, CONTAINER, rise } from '@/components/site/section';
+import { Reveal } from '@/components/site/reveal';
 import { CopyButton } from '@/components/site/copy-button';
 import { buttonClass } from '@/components/ui/button';
 import { buildAppCatalog, getAppBySlug } from '@/lib/apps';
@@ -61,31 +63,41 @@ export default async function AndroidAppPage({ params }: Props) {
   };
 
   return (
-    <>
+    <div className="pf-ivory min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-92px)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <header className="relative overflow-hidden border-b border-site-line">
         <div className="site-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-        <div className="relative mx-auto max-w-[1240px] px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10">
-          <nav aria-label="Breadcrumb">
-            <Link href="/android" className="inline-flex items-center gap-2 text-[13px] font-medium text-site-ink2 transition-colors hover:text-site-ink">
-              <ArrowLeft className="size-3.5" aria-hidden="true" /> All Android applications
+        <div className={`${CONTAINER} relative pb-10 pt-8 sm:pb-12 sm:pt-10`}>
+          <nav aria-label="Breadcrumb" className="hero-rise" style={rise(0)}>
+            <Link href="/android" className="group inline-flex items-center gap-2 text-[13px] font-medium text-site-ink2 transition-colors hover:text-site-ink">
+              <ArrowLeft className="size-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" /> All Android applications
             </Link>
           </nav>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-medium uppercase tracking-[0.2em] text-site-accent">
+              <p className="hero-rise flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px] font-medium uppercase tracking-[0.2em] text-site-accent" style={rise(70)}>
                 Android application
                 <span className="text-site-muted" aria-hidden="true">/</span>
                 <span className="break-all font-mono text-[11.5px] normal-case tracking-normal text-site-ink2">
                   {app.packages.length <= 2 ? app.packages.join(' · ') : `${app.packages.length} application IDs`}
                 </span>
               </p>
-              <h1 className="hero-serif mt-5 max-w-[20ch] text-[40px] leading-[1.03] text-site-ink sm:text-[58px] lg:text-[66px]">{app.name}</h1>
-              <p className="mt-4 max-w-[54ch] text-[18px] leading-[1.5] text-site-accent-2 sm:text-[21px]">{app.tagline}</p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a href={latest.downloadUrl} target="_blank" rel="noreferrer" download className={buttonClass('accent', 'lg', 'h-12 px-6 text-[14.5px]')}>
+              <h1 className="hero-serif hero-rise mt-5 max-w-[20ch] text-[40px] leading-[1.03] text-site-ink sm:text-[58px] lg:text-[66px]" style={rise(130)}>
+                {app.name}
+              </h1>
+              <p className="hero-rise mt-4 max-w-[54ch] text-[18px] leading-[1.5] text-site-accent-2 sm:text-[21px]" style={rise(190)}>
+                {app.tagline}
+              </p>
+              <div className="hero-rise mt-8 flex flex-wrap items-center gap-3" style={rise(250)}>
+                <a
+                  href={latest.downloadUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  download
+                  className={buttonClass('accent', 'lg', 'h-auto min-h-12 max-w-full whitespace-normal px-5 py-3 text-center text-[13.5px] leading-snug sm:px-6 sm:text-[14.5px]')}
+                >
                   <Download className="size-4" /> Download latest APK — {latestLabel} ({formatBytes(latest.size)})
                 </a>
                 <a href="#builds" className={buttonClass('accentOutline', 'lg', 'h-12 px-6 text-[14.5px]')}>
@@ -97,7 +109,7 @@ export default async function AndroidAppPage({ params }: Props) {
                   </Link>
                 ) : null}
               </div>
-              <p className="mt-4 text-[13px] text-site-muted">
+              <p className="hero-rise mt-4 text-[13px] text-site-muted" style={rise(310)}>
                 Direct GitHub release download · SHA-256 published for every build · Debug-signed unless noted
               </p>
             </div>
@@ -107,7 +119,7 @@ export default async function AndroidAppPage({ params }: Props) {
 
       {/* Facts strip */}
       <div className="border-b border-site-line">
-        <dl className="mx-auto grid max-w-[1240px] grid-cols-2 gap-px bg-site-line sm:grid-cols-4">
+        <dl className="mx-auto grid max-w-[1334px] grid-cols-2 gap-px bg-site-line sm:grid-cols-4">
           <div className="bg-site-bg px-4 py-5 sm:px-6">
             <dt className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-site-muted">Latest version</dt>
             <dd className="mt-1.5 text-[15px] font-semibold text-site-ink">
@@ -132,11 +144,11 @@ export default async function AndroidAppPage({ params }: Props) {
         </dl>
       </div>
 
-      <div className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-6">
+      <div className={`${CONTAINER} pb-16 pt-12 sm:pb-20 sm:pt-16`}>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-16 lg:col-span-8">
-            <section aria-labelledby="purpose">
-              <h2 id="purpose" className="site-heading text-[28px] leading-[1.12] text-site-ink sm:text-[34px]">
+            <Reveal as="section">
+              <h2 id="purpose" className="site-heading scroll-mt-24 text-[28px] leading-[1.12] text-site-ink sm:text-[34px]">
                 Purpose
               </h2>
               <div className="site-prose mt-5 max-w-[68ch] text-[16px]">
@@ -153,23 +165,21 @@ export default async function AndroidAppPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-            </section>
+            </Reveal>
 
             <section aria-labelledby="builds-title" id="builds" className="scroll-mt-24">
-              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
-                <div>
-                  <h2 id="builds-title" className="site-heading text-[28px] leading-[1.12] text-site-ink sm:text-[34px]">
-                    Version history
-                  </h2>
-                  <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-site-ink2">
-                    Every published build, newest first, with version code, file size, build date, package and SHA-256. Downloads open the asset on GitHub Releases.
-                  </p>
-                </div>
-              </div>
+              <Reveal>
+                <h2 id="builds-title" className="site-heading text-[28px] leading-[1.12] text-site-ink sm:text-[34px]">
+                  Version history
+                </h2>
+                <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-site-ink2">
+                  Every published build, newest first, with version code, file size, build date, package and SHA-256. Downloads open the asset on GitHub Releases.
+                </p>
+              </Reveal>
 
               <ul className="mt-7 border-t border-site-line">
                 {app.builds.map((b) => (
-                  <li key={b.id} className="border-b border-site-line2 py-5">
+                  <Reveal key={b.id} as="li" className="border-b border-site-line2 py-5">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -210,53 +220,57 @@ export default async function AndroidAppPage({ params }: Props) {
                         <Download className="size-4" /> Download APK
                       </a>
                     </div>
-                  </li>
+                  </Reveal>
                 ))}
               </ul>
 
               {releaseNotes ? (
-                <details className="mt-6 rounded-lg border border-site-line bg-site-panel">
-                  <summary className="cursor-pointer select-none px-5 py-4 text-[14px] font-semibold text-site-ink">
-                    Release notes — {latest.releaseName}
-                    {latestReleaseUrl ? <span className="ml-2 font-mono text-[11.5px] font-normal text-site-muted">{latest.tagName}</span> : null}
-                  </summary>
-                  <div className="border-t border-site-line2 px-5 py-4">
-                    <div className="whitespace-pre-wrap text-[13.5px] leading-[1.7] text-site-ink2">{releaseNotes}</div>
-                    {latestReleaseUrl ? (
-                      <a href={latestReleaseUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-accent hover:text-site-ink">
-                        Open release on GitHub <ArrowUpRight className="size-3.5" />
-                      </a>
-                    ) : null}
-                  </div>
-                </details>
+                <Reveal className={`${CARD} mt-6 overflow-hidden`}>
+                  <details>
+                    <summary className="cursor-pointer select-none px-5 py-4 text-[14px] font-semibold text-site-ink">
+                      Release notes — {latest.releaseName}
+                      {latestReleaseUrl ? <span className="ml-2 font-mono text-[11.5px] font-normal text-site-muted">{latest.tagName}</span> : null}
+                    </summary>
+                    <div className="border-t border-site-line2 px-5 py-4">
+                      <div className="whitespace-pre-wrap text-[13.5px] leading-[1.7] text-site-ink2">{releaseNotes}</div>
+                      {latestReleaseUrl ? (
+                        <a href={latestReleaseUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-accent hover:text-site-ink">
+                          Open release on GitHub <ArrowUpRight className="size-3.5" />
+                        </a>
+                      ) : null}
+                    </div>
+                  </details>
+                </Reveal>
               ) : null}
             </section>
           </div>
 
-          <aside className="space-y-10 lg:col-span-4">
-            <div className="glass-panel rounded-lg p-5">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">Download</h2>
-              <div className="mt-4 grid gap-2">
-                <a href={latest.downloadUrl} target="_blank" rel="noreferrer" download className={buttonClass('accent', 'default', 'w-full')}>
-                  <Download className="size-4" /> Latest APK — {latestLabel}
-                </a>
-                <a href="#builds" className={buttonClass('panel', 'default', 'w-full')}>
-                  All {app.builds.length} builds
-                </a>
-                <a href={app.repoUrl} target="_blank" rel="noreferrer" className={buttonClass('panelGhost', 'default', 'w-full')}>
-                  Releases on GitHub <ArrowUpRight className="size-4" />
-                </a>
+          <aside className="space-y-6 lg:col-span-4">
+            <Reveal>
+              <div className={`${CARD} p-5`}>
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">Download</h2>
+                <div className="mt-4 grid gap-2">
+                  <a href={latest.downloadUrl} target="_blank" rel="noreferrer" download className={buttonClass('accent', 'default', 'w-full')}>
+                    <Download className="size-4" /> Latest APK — {latestLabel}
+                  </a>
+                  <a href="#builds" className={buttonClass('panel', 'default', 'w-full')}>
+                    All {app.builds.length} builds
+                  </a>
+                  <a href={app.repoUrl} target="_blank" rel="noreferrer" className={buttonClass('panelGhost', 'default', 'w-full')}>
+                    Releases on GitHub <ArrowUpRight className="size-4" />
+                  </a>
+                </div>
+                <p className="mt-4 text-[12.5px] leading-relaxed text-site-muted">
+                  Android may ask you to allow installs from your browser the first time. Compare the SHA-256 on this page, or drop the APK into the{' '}
+                  <Link href="/android#verify" className="font-medium text-site-accent underline decoration-site-accent/40 underline-offset-4 hover:text-site-ink">
+                    build verifier
+                  </Link>
+                  .
+                </p>
               </div>
-              <p className="mt-4 text-[12.5px] leading-relaxed text-site-muted">
-                Android may ask you to allow installs from your browser the first time. Compare the SHA-256 on this page, or drop the APK into the{' '}
-                <Link href="/android#verify" className="font-medium text-site-accent underline decoration-site-accent/40 underline-offset-4 hover:text-site-ink">
-                  build verifier
-                </Link>
-                .
-              </p>
-            </div>
+            </Reveal>
 
-            <div>
+            <Reveal delay={0.06}>
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">Application IDs</h2>
               <ul className="mt-4 border-t border-site-line">
                 {app.packages.map((p) => (
@@ -266,51 +280,53 @@ export default async function AndroidAppPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
 
-            <div>
+            <Reveal delay={0.1}>
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">Versions published</h2>
-              <p className="mt-3 font-mono text-[12.5px] leading-[1.8] text-site-ink2">
+              <p className="mt-3 break-words font-mono text-[12.5px] leading-[1.8] text-site-ink2">
                 {app.versions.length > 0 ? app.versions.map((v) => `v${v}`).join(' · ') : '—'}
               </p>
               <p className="mt-2 text-[12.5px] text-site-muted">
                 {app.builds.length} build{app.builds.length === 1 ? '' : 's'} · {formatBytes(app.totalBytes)} total
               </p>
-            </div>
+            </Reveal>
 
             {app.projectSlug ? (
-              <div className="border-t border-site-line pt-6">
-                <h2 className="site-heading text-[22px] leading-snug text-site-ink">How this application is built</h2>
-                <p className="mt-2 text-[14px] leading-relaxed text-site-ink2">Read the case study behind this release line for architecture, checksums and release process.</p>
-                <Link href={`/projects/${app.projectSlug}`} className={buttonClass('panel', 'default', 'mt-4 w-full')}>
-                  Open case study <ArrowRight className="size-4" />
-                </Link>
-              </div>
+              <Reveal delay={0.14}>
+                <div className="border-t border-site-line pt-6">
+                  <h2 className="site-heading text-[22px] leading-snug text-site-ink">How this application is built</h2>
+                  <p className="mt-2 text-[14px] leading-relaxed text-site-ink2">Read the case study behind this release line for architecture, checksums and release process.</p>
+                  <Link href={`/projects/${app.projectSlug}`} className={buttonClass('panel', 'default', 'mt-4 w-full')}>
+                    Open case study <ArrowRight className="size-4" />
+                  </Link>
+                </div>
+              </Reveal>
             ) : null}
           </aside>
         </div>
 
         {others.length > 0 ? (
-          <section className="mt-20 border-t border-site-line py-10" aria-labelledby="other-apps">
+          <Reveal className="mt-20 border-t border-site-line py-10" as="section">
             <h2 id="other-apps" className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">
               Other applications
             </h2>
             <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
               {others.map((o) => (
                 <li key={o.slug} className="border-b border-site-line2">
-                  <Link href={`/android/${o.slug}`} className="group flex items-baseline justify-between gap-4 py-4">
+                  <Link href={`/android/${o.slug}`} className="group flex items-baseline justify-between gap-4 rounded-xl px-2 py-4 -mx-2 transition-colors hover:bg-white/70">
                     <span>
                       <span className="site-heading text-[19px] text-site-ink transition-colors group-hover:text-site-accent-2">{o.name}</span>
                       <span className="mt-0.5 block text-[13px] text-site-muted">{o.builds.length} builds · latest v{o.latest.versionName ?? '—'}</span>
                     </span>
-                    <ArrowRight className="size-4 shrink-0 text-site-muted transition-transform group-hover:translate-x-0.5 group-hover:text-site-accent" aria-hidden="true" />
+                    <ArrowRight className="size-4 shrink-0 text-site-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-site-accent" aria-hidden="true" />
                   </Link>
                 </li>
               ))}
             </ul>
-          </section>
+          </Reveal>
         ) : null}
       </div>
-    </>
+    </div>
   );
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { PageHero, SectionLabel } from '@/components/site/section';
+import { CARD, CARD_HOVER, CONTAINER, PageHero, SectionLabel } from '@/components/site/section';
+import { Reveal } from '@/components/site/reveal';
 import { GithubIcon } from '@/components/site/github-icon';
 import { buttonClass } from '@/components/ui/button';
 import { getHomeStats, getProfile } from '@/lib/queries';
@@ -36,7 +37,7 @@ export default async function AboutPage() {
   const username = settings.github_username;
 
   return (
-    <>
+    <div className="pf-ivory min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-92px)]">
       <PageHero
         eyebrow="About"
         title={
@@ -59,10 +60,10 @@ export default async function AboutPage() {
         </div>
       </PageHero>
 
-      <section className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-6 sm:pt-16">
+      <section className={`${CONTAINER} pb-16 pt-12 sm:pb-20 sm:pt-16`}>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-14 lg:col-span-7">
-            <div>
+            <Reveal>
               <SectionLabel>What I build</SectionLabel>
               <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[34px]">Systems where operations meet software</h2>
               <div className="site-prose mt-5 max-w-[66ch] text-[16px]">
@@ -82,110 +83,118 @@ export default async function AboutPage() {
                   release, or a deployment on Vercel backed by PostgreSQL.
                 </p>
               </div>
-            </div>
+            </Reveal>
 
             <div>
-              <SectionLabel>How I work</SectionLabel>
-              <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[34px]">Principles behind every build</h2>
+              <Reveal>
+                <SectionLabel>How I work</SectionLabel>
+                <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[34px]">Principles behind every build</h2>
+              </Reveal>
               <ol className="mt-6 border-t border-site-line">
                 {PRINCIPLES.map((p, i) => (
-                  <li key={p.title} className="flex items-start gap-5 border-b border-site-line2 py-5">
+                  <Reveal key={p.title} as="li" delay={Math.min(i * 0.05, 0.15)} className="flex items-start gap-5 border-b border-site-line2 py-5">
                     <span className="mt-1 w-6 shrink-0 font-mono text-[11.5px] text-site-accent">{String(i + 1).padStart(2, '0')}</span>
                     <div>
                       <h3 className="text-[16px] font-semibold text-site-ink">{p.title}</h3>
                       <p className="mt-1.5 max-w-[62ch] text-[14.5px] leading-[1.65] text-site-ink2">{p.text}</p>
                     </div>
-                  </li>
+                  </Reveal>
                 ))}
               </ol>
             </div>
 
-            <div>
+            <Reveal>
               <SectionLabel>Focus areas</SectionLabel>
               <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[34px]">Where the work concentrates</h2>
-              <dl className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-3">
-                {FOCUS.map((f) => (
-                  <div key={f.title} className="border-t border-site-line pt-4">
+              <dl className="mt-6 grid gap-4 sm:grid-cols-3">
+                {FOCUS.map((f, i) => (
+                  <Reveal key={f.title} delay={Math.min(i * 0.06, 0.12)} className={`${CARD} ${CARD_HOVER} p-4`}>
                     <dt className="text-[15px] font-semibold text-site-ink">{f.title}</dt>
                     <dd className="mt-1.5 text-[13.5px] leading-[1.65] text-site-ink2">{f.text}</dd>
-                  </div>
+                  </Reveal>
                 ))}
               </dl>
               <p className="mt-6 text-sm text-site-muted">
                 The technology stack and the projects that demonstrate each item are listed on the{' '}
-                <Link href="/#stack" className="font-medium text-site-accent underline decoration-site-accent/40 underline-offset-4 hover:text-site-ink">
-                  homepage capability ledger
+                <Link href="/skills" className="font-medium text-site-accent underline decoration-site-accent/40 underline-offset-4 hover:text-site-ink">
+                  skills page
                 </Link>
                 .
               </p>
-            </div>
+            </Reveal>
           </div>
 
-          <aside className="space-y-8 self-start lg:sticky lg:top-24 lg:col-span-4 lg:col-start-9">
-            <div className="glass-panel rounded-lg p-5 sm:p-6">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">At a glance</h2>
-              <dl className="mt-4 divide-y divide-site-line2 text-sm">
-                <div className="flex items-baseline justify-between gap-3 py-3">
-                  <dt className="text-site-muted">Role</dt>
-                  <dd className="text-right font-medium text-site-ink">{settings.role_title}</dd>
-                </div>
-                {settings.location ? (
+          <aside className="space-y-6 self-start lg:sticky lg:top-28 lg:col-span-4 lg:col-start-9">
+            <Reveal>
+              <div className={`${CARD} p-5 sm:p-6`}>
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">At a glance</h2>
+                <dl className="mt-4 divide-y divide-site-line2 text-sm">
                   <div className="flex items-baseline justify-between gap-3 py-3">
-                    <dt className="text-site-muted">Based in</dt>
-                    <dd className="text-right font-medium text-site-ink">{settings.location}</dd>
+                    <dt className="text-site-muted">Role</dt>
+                    <dd className="text-right font-medium text-site-ink">{settings.role_title}</dd>
                   </div>
-                ) : null}
-                {settings.availability ? (
+                  {settings.location ? (
+                    <div className="flex items-baseline justify-between gap-3 py-3">
+                      <dt className="text-site-muted">Based in</dt>
+                      <dd className="text-right font-medium text-site-ink">{settings.location}</dd>
+                    </div>
+                  ) : null}
+                  {settings.availability ? (
+                    <div className="flex items-baseline justify-between gap-3 py-3">
+                      <dt className="text-site-muted">Availability</dt>
+                      <dd className="text-right font-medium text-site-ink">{settings.availability}</dd>
+                    </div>
+                  ) : null}
                   <div className="flex items-baseline justify-between gap-3 py-3">
-                    <dt className="text-site-muted">Availability</dt>
-                    <dd className="text-right font-medium text-site-ink">{settings.availability}</dd>
+                    <dt className="text-site-muted">Public repositories</dt>
+                    <dd className="tabular text-right font-medium text-site-ink">{profile?.publicRepos ?? stats.repos}</dd>
                   </div>
-                ) : null}
-                <div className="flex items-baseline justify-between gap-3 py-3">
-                  <dt className="text-site-muted">Public repositories</dt>
-                  <dd className="tabular text-right font-medium text-site-ink">{profile?.publicRepos ?? stats.repos}</dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-3 py-3">
-                  <dt className="text-site-muted">Case studies</dt>
-                  <dd className="tabular text-right font-medium text-site-ink">{stats.projects}</dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-3 py-3">
-                  <dt className="text-site-muted">Android builds published</dt>
-                  <dd className="tabular text-right font-medium text-site-ink">{stats.apks}</dd>
-                </div>
-              </dl>
-              <p className="mt-3 text-[11.5px] leading-relaxed text-site-muted">Repository count comes from the GitHub sync; the rest are counted from this site’s own records.</p>
-            </div>
+                  <div className="flex items-baseline justify-between gap-3 py-3">
+                    <dt className="text-site-muted">Case studies</dt>
+                    <dd className="tabular text-right font-medium text-site-ink">{stats.projects}</dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-3 py-3">
+                    <dt className="text-site-muted">Android builds published</dt>
+                    <dd className="tabular text-right font-medium text-site-ink">{stats.apks}</dd>
+                  </div>
+                </dl>
+                <p className="mt-3 text-[11.5px] leading-relaxed text-site-muted">Repository count comes from the GitHub sync; the rest are counted from this site’s own records.</p>
+              </div>
+            </Reveal>
 
-            <div className="border-t border-site-line pt-6">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">On GitHub</h2>
-              {profile ? (
-                <div className="mt-4 space-y-2.5 text-sm">
-                  <p className="font-mono text-[15px] font-semibold text-site-accent">{profile.login}</p>
-                  {profile.bio ? <p className="text-[14px] leading-relaxed text-site-ink2">{profile.bio}</p> : null}
-                  <p className="text-xs text-site-muted">
-                    {profile.followers} followers · {profile.following} following
-                    {profile.githubCreatedAt ? ` · member since ${formatDate(profile.githubCreatedAt, { month: 'long', day: false })}` : ''}
-                  </p>
-                  <a href={profile.htmlUrl} target="_blank" rel="noreferrer" className={buttonClass('panel', 'default', 'mt-2 w-full')}>
-                    <GithubIcon className="size-4" /> Visit GitHub profile <ArrowUpRight className="size-4" />
-                  </a>
-                </div>
-              ) : (
-                <p className="mt-4 text-sm text-site-muted">Profile data appears after the first GitHub sync.</p>
-              )}
-            </div>
+            <Reveal delay={0.06}>
+              <div className={`${CARD} p-5 sm:p-6`}>
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-muted">On GitHub</h2>
+                {profile ? (
+                  <div className="mt-4 space-y-2.5 text-sm">
+                    <p className="font-mono text-[15px] font-semibold text-site-accent">{profile.login}</p>
+                    {profile.bio ? <p className="text-[14px] leading-relaxed text-site-ink2">{profile.bio}</p> : null}
+                    <p className="text-xs text-site-muted">
+                      {profile.followers} followers · {profile.following} following
+                      {profile.githubCreatedAt ? ` · member since ${formatDate(profile.githubCreatedAt, { month: 'long', day: false })}` : ''}
+                    </p>
+                    <a href={profile.htmlUrl} target="_blank" rel="noreferrer" className={buttonClass('panel', 'default', 'mt-2 w-full')}>
+                      <GithubIcon className="size-4" /> Visit GitHub profile <ArrowUpRight className="size-4" />
+                    </a>
+                  </div>
+                ) : (
+                  <p className="mt-4 text-sm text-site-muted">Profile data appears after the first GitHub sync.</p>
+                )}
+              </div>
+            </Reveal>
 
-            <div className="border-t border-site-line pt-6">
-              <h2 className="site-heading text-[22px] leading-snug text-site-ink">Have a project in mind?</h2>
-              <p className="mt-2 text-[14px] leading-relaxed text-site-ink2">Describe the system, the users and the deadline — I’ll tell you honestly whether I can build it.</p>
-              <Link href="/contact" className={buttonClass('accent', 'default', 'mt-4 w-full')}>
-                Contact me <ArrowRight className="size-4" />
-              </Link>
-            </div>
+            <Reveal delay={0.12}>
+              <div className={`${CARD} p-5 sm:p-6`}>
+                <h2 className="site-heading text-[22px] leading-snug text-site-ink">Have a project in mind?</h2>
+                <p className="mt-2 text-[14px] leading-relaxed text-site-ink2">Describe the system, the users and the deadline — I’ll tell you honestly whether I can build it.</p>
+                <Link href="/contact" className={buttonClass('accent', 'default', 'mt-4 w-full')}>
+                  Contact me <ArrowRight className="size-4" />
+                </Link>
+              </div>
+            </Reveal>
           </aside>
         </div>
       </section>
-    </>
+    </div>
   );
 }

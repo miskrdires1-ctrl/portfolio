@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Download, RefreshCw, ShieldCheck } from 'lucide-react';
-import { PageHero, SectionLabel } from '@/components/site/section';
+import { CONTAINER, PageHero, SectionLabel } from '@/components/site/section';
+import { Reveal } from '@/components/site/reveal';
 import { ApkLibrary } from '@/components/site/apk-library';
 import { ApkVerifier, type VerifierAsset } from '@/components/site/apk-verifier';
 import { buttonClass } from '@/components/ui/button';
@@ -45,7 +46,7 @@ export default async function AndroidPage() {
     }));
 
   return (
-    <>
+    <div className="pf-ivory min-h-[calc(100vh-72px)] lg:min-h-[calc(100vh-92px)]">
       <PageHero
         eyebrow="Android"
         title={
@@ -69,19 +70,19 @@ export default async function AndroidPage() {
       </PageHero>
 
       {apks.length === 0 ? (
-        <section className="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
-          <div className="rounded-lg border border-dashed border-site-line px-6 py-14 text-center">
+        <section className={`${CONTAINER} py-14 sm:py-16`}>
+          <Reveal className="rounded-2xl border border-dashed border-site-line px-6 py-14 text-center">
             <p className="text-base font-semibold text-site-ink">No APK releases are available yet</p>
             <p className="mx-auto mt-1 max-w-md text-sm text-site-muted">Sign in to the admin dashboard and press “Sync from GitHub” to import releases and APK assets from the repositories.</p>
             <Link href="/admin" className={buttonClass('accent', 'default', 'mt-5')}>
               <RefreshCw className="size-4" /> Open admin dashboard
             </Link>
-          </div>
+          </Reveal>
         </section>
       ) : (
         <>
-          <section id="apps" className="mx-auto max-w-[1240px] scroll-mt-24 px-4 pt-14 sm:px-6 sm:pt-16">
-            <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+          <section id="apps" className={`${CONTAINER} scroll-mt-24 pt-12 sm:pt-16`}>
+            <Reveal className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
               <div>
                 <SectionLabel>Applications</SectionLabel>
                 <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[36px]">Every application has its own record</h2>
@@ -89,12 +90,15 @@ export default async function AndroidPage() {
               <p className="font-mono text-xs text-site-muted">
                 {catalog.length} apps · {apks.length} builds
               </p>
-            </div>
+            </Reveal>
 
             <ul className="mt-8 border-t border-site-line">
-              {catalog.map((app) => (
-                <li key={app.slug} className="border-b border-site-line2">
-                  <Link href={`/android/${app.slug}`} className="group grid gap-3 py-6 transition-colors sm:grid-cols-12 sm:items-baseline sm:gap-6">
+              {catalog.map((app, i) => (
+                <Reveal key={app.slug} as="li" delay={Math.min(i * 0.05, 0.2)} className="border-b border-site-line2">
+                  <Link
+                    href={`/android/${app.slug}`}
+                    className="group -mx-4 grid gap-3 rounded-2xl px-4 py-6 transition-colors duration-200 hover:bg-white/70 sm:grid-cols-12 sm:items-baseline sm:gap-6"
+                  >
                     <div className="sm:col-span-4">
                       <h3 className="site-heading text-[23px] leading-[1.2] text-site-ink transition-colors group-hover:text-site-accent-2 sm:text-[26px]">{app.name}</h3>
                       <p className="mt-1.5 break-all font-mono text-[11.5px] text-site-muted">
@@ -110,15 +114,15 @@ export default async function AndroidPage() {
                         {formatBytes(app.latest.size)} · {formatDate(app.latestDate, { month: 'short' })}
                       </p>
                       <span className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-accent transition-colors group-hover:text-site-ink">
-                        Open application <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        Open application <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                       </span>
                     </div>
                   </Link>
-                </li>
+                </Reveal>
               ))}
             </ul>
 
-            <div className="mt-10 grid gap-6 border-t border-site-line pt-8 sm:grid-cols-3">
+            <Reveal className="mt-8 grid gap-6 sm:grid-cols-3" delay={0.05}>
               {STEPS.map((s) => (
                 <div key={s.n} className="flex gap-4">
                   <span className="font-mono text-[11.5px] font-semibold text-site-accent">{s.n}</span>
@@ -128,18 +132,20 @@ export default async function AndroidPage() {
                   </div>
                 </div>
               ))}
-            </div>
+            </Reveal>
           </section>
 
           {verifyAssets.length > 0 ? (
-            <section id="verify" className="mx-auto max-w-[1240px] scroll-mt-24 px-4 pt-16 sm:px-6">
-              <ApkVerifier assets={verifyAssets} />
+            <section id="verify" className={`${CONTAINER} scroll-mt-24 pt-14 sm:pt-16`}>
+              <Reveal>
+                <ApkVerifier assets={verifyAssets} />
+              </Reveal>
             </section>
           ) : null}
 
-          <section id="library" className="mx-auto mt-16 scroll-mt-24 border-t border-site-line bg-site-bg-soft">
-            <div className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 sm:py-16">
-              <div className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <section id="library" className="mt-14 scroll-mt-24 border-t border-site-line bg-site-bg-soft sm:mt-16">
+            <div className={`${CONTAINER} py-12 sm:py-16`}>
+              <Reveal className="mb-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
                 <div className="max-w-[62ch]">
                   <SectionLabel>Downloads</SectionLabel>
                   <h2 className="site-heading mt-4 text-[28px] leading-[1.1] text-site-ink sm:text-[34px]">All APK releases</h2>
@@ -151,12 +157,14 @@ export default async function AndroidPage() {
                 <Link href="/projects/school-apks" className={buttonClass('panel', 'default', 'shrink-0')}>
                   How the catalogue is built <ArrowUpRight className="size-4" />
                 </Link>
-              </div>
-              <ApkLibrary assets={apks} />
+              </Reveal>
+              <Reveal delay={0.06}>
+                <ApkLibrary assets={apks} />
+              </Reveal>
             </div>
           </section>
         </>
       )}
-    </>
+    </div>
   );
 }

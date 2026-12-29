@@ -1,7 +1,17 @@
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+/* Shared cream-editorial foundation for every inner page (same grid, cards and rhythm as the home page). */
+export const CONTAINER = 'mx-auto w-full max-w-[1334px] px-5 sm:px-8 lg:px-[52px]';
+export const CARD = 'rounded-2xl border border-[#1c1b19]/10 bg-white shadow-[0_26px_60px_-46px_rgba(40,32,20,0.5)]';
+export const CARD_HOVER =
+  'transition-all duration-200 hover:-translate-y-0.5 hover:border-[#a27e55]/50 hover:shadow-[0_20px_40px_-28px_rgba(40,32,20,0.55)]';
+
+export function rise(delay: number): CSSProperties {
+  return { '--d': `${delay}ms` } as CSSProperties;
+}
 
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -61,15 +71,31 @@ export function PageHero({
   return (
     <section className="relative overflow-hidden border-b border-site-line">
       <div className="site-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
-      <div className="relative mx-auto max-w-[1240px] px-4 pb-12 pt-12 sm:px-6 sm:pb-14 sm:pt-16">
+      <div className={cn('relative', CONTAINER, 'pb-12 pt-10 sm:pb-14 sm:pt-14')}>
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className={aside ? 'lg:col-span-7' : 'lg:col-span-9'}>
-            <SectionLabel>{eyebrow}</SectionLabel>
-            <h1 className="hero-serif mt-5 max-w-[20ch] text-[38px] leading-[1.04] text-site-ink sm:text-[52px] lg:text-[60px]">{title}</h1>
-            {description ? <p className="mt-5 max-w-[60ch] text-[16.5px] leading-[1.75] text-site-ink2">{description}</p> : null}
-            {children ? <div className="mt-8">{children}</div> : null}
+            <div className="hero-rise" style={rise(0)}>
+              <SectionLabel>{eyebrow}</SectionLabel>
+            </div>
+            <h1 className="hero-serif hero-rise mt-5 max-w-[20ch] text-[38px] leading-[1.04] text-site-ink sm:text-[52px] lg:text-[60px]" style={rise(70)}>
+              {title}
+            </h1>
+            {description ? (
+              <p className="hero-rise mt-5 max-w-[60ch] text-[16.5px] leading-[1.75] text-site-ink2" style={rise(140)}>
+                {description}
+              </p>
+            ) : null}
+            {children ? (
+              <div className="hero-rise mt-8" style={rise(210)}>
+                {children}
+              </div>
+            ) : null}
           </div>
-          {aside ? <div className="lg:col-span-5">{aside}</div> : null}
+          {aside ? (
+            <div className="hero-rise lg:col-span-5" style={rise(180)}>
+              {aside}
+            </div>
+          ) : null}
         </div>
       </div>
     </section>
